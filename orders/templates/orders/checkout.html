@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+
+<style>
+    .checkout-step .step-dot { flex: none; width: 30px; height: 30px; border-radius: 50%; background: #6c757d; color: #fff;
+                               display: inline-flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
+    .checkout-step .accordion-button:not(.collapsed) .step-dot { background: #0d6efd; }
+    .checkout-step.step-done .step-dot { background: #198754; }
+    .checkout-step .step-summary:empty { display: none; }
+    .checkout-step .accordion-button { min-height: 64px; }
+    .checkout-step .accordion-body { padding-left: 3.6rem; }
+    @media (max-width: 575.98px) { .checkout-step .accordion-body { padding-left: 1rem; } }
+</style>
+
+<h3 class="fw-bold mb-3">Checkout</h3>
+
+<div class="row g-4">
+
+    <!-- ================= ADDRESS ================= -->
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <h5 class="fw-semibold mb-3">Delivery details</h5>
+
+                <form method="POST" id="checkoutForm" novalidate>
+                    {% csrf_token %}
+
+                    <!-- Each part opens on click; only one is open at a time -->
+                    <div class="accordion" id="checkoutAccordion">
+
+                        <div class="accordion-item checkout-step" data-step="1">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button {% if open_step != 1 %}collapsed{% endif %}" type="button"
+                                        data-bs-toggle="collapse" data-bs-target="#stepContact"
+                                        aria-expanded="{% if open_step == 1 %}true{% else %}false{% endif %}" aria-controls="stepContact">
+                                    <span class="step-dot me-3" data-n="1">1</span>
+                                    <span class="d-flex flex-column">
+                                        <span class="fw-semibold">Contact</span>
+                                        <span class="step-summary small text-muted fw-normal"></span>
+                                    </span>
+                                </button>
+                            </h2>
+                            <div id="stepContact" class="accordion-collapse collapse {% if open_step == 1 %}show{% endif %}" data-bs-parent="#checkoutAccordion">
+                                <div class="accordion-body">
+<div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="customer_name">Full name{% if request.session.is_guest %} <span class="text-muted small">(optional)</span>{% endif %}</label>
+                            <input type="text" id="customer_name"{% if not request.session.is_guest %} data-req="1"{% endif %} name="customer_name" maxlength="100"
+                                   class="form-control {% if errors.customer_name %}is-invalid{% endif %}"
+                                   value="{{ values.customer_name|default:'' }}">
+                            <div class="invalid-feedback">{{ errors.customer_name }}</div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label" for="phone">Mobile number{% if request.session.is_guest %} <span class="text-muted small">(optional)</span>{% endif %}</label>
+                            <input type="text" id="phone"{% if not request.session.is_guest %} data-req="1"{% endif %} name="phone" maxlength="10" inputmode="numeric" pattern="[0-9]*"
+                                   class="form-control {% if errors.phone %}is-invalid{% endif %}"
+                                   value="{{ values.phone|default:'' }}">
+                            <div class="invalid-feedback">{{ errors.phone }}</div>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" value="{{ email }}" disabled>
+                            <div class="form-text">Your order details are linked to this email.</div>
+                        </div>
+
+</div>
+                                    <button type="button" class="btn btn-primary mt-3 step-next" data-next="#stepAddress">Continue</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item checkout-step" data-step="2">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button {% if open_step != 2 %}collapsed{% endif %}" type="button"
+                                        data-bs-toggle="collapse" data-bs-target="#stepAddress"
+                                        aria-expanded="{% if open_step == 2 %}true{% else %}false{% endif %}" aria-controls="stepAddress">
+                                    <span class="step-dot me-3" data-n="2">2</span>
+                                    <span class="d-flex flex-column">
+                                        <span class="fw-semibold">Delivery address</span>
+                                        <span class="step-summary small text-muted fw-normal"></span>
+                                    </span>
+                                </button>
+                            </h2>
+                            <div id="stepAddress" class="accordion-collapse collapse {% if open_step == 2 %}show{% endif %}" data-bs-parent="#checkoutAccordion">
+                                <div class="accordion-body">
+<div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="address">Address</label>
+                            <input type="text" id="address" data-req="1" name="address" maxlength="255"
+                                   placeholder="House no., street, area"
+                                   class="form-control {% if errors.address %}is-invalid{% endif %}"
+                                   value="{{ values.address|default:'' }}">
+                            <div class="invalid-feedback">{{ errors.address }}</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="city">City</label>
+                            <input type="text" id="city" data-req="1" name="city" maxlength="60"
+                                   class="form-control {% if errors.city %}is-invalid{% endif %}"
+                                   value="{{ values.city|default:'' }}">
+                            <div class="invalid-feedback">{{ errors.city }}</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="state">State</label>
+                            <input type="text" id="state" data-req="1" name="state" maxlength="60"
+                                   class="form-control {% if errors.state %}is-invalid{% endif %}"
+                                   value="{{ values.state|default:'' }}">
+                            <div class="invalid-feedback">{{ errors.state }}</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label" for="pincode">PIN code</label>
+                            <input type="text" id="pincode" data-req="1" name="pincode" maxlength="6" inputmode="numeric"
+                                   class="form-control {% if errors.pincode %}is-invalid{% endif %}"
+                                   value="{{ values.pincode|default:'' }}">
+                            <div class="invalid-feedback">{{ errors.pincode }}</div>
+                        </div>
+
+</div>
+                                    <button type="button" class="btn btn-primary mt-3 step-next" data-next="#stepPayment">Continue</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="accordion-item checkout-step" data-step="3">
+                            <h2 class="accordion-header">
+                                <button class="accordion-button {% if open_step != 3 %}collapsed{% endif %}" type="button"
+                                        data-bs-toggle="collapse" data-bs-target="#stepPayment"
+                                        aria-expanded="{% if open_step == 3 %}true{% else %}false{% endif %}" aria-controls="stepPayment">
+                                    <span class="step-dot me-3" data-n="3">3</span>
+                                    <span class="d-flex flex-column">
+                                        <span class="fw-semibold">Payment</span>
+                                        <span class="step-summary small text-muted fw-normal"></span>
+                                    </span>
+                                </button>
+                            </h2>
+                            <div id="stepPayment" class="accordion-collapse collapse {% if open_step == 3 %}show{% endif %}" data-bs-parent="#checkoutAccordion">
+                                <div class="accordion-body">
+                    {% if errors.payment_method %}
+                    <div class="text-danger small mb-2">{{ errors.payment_method }}</div>
+                    {% endif %}
+
+                    <div class="form-check border rounded p-3 ps-5 mb-2">
+                        <input class="form-check-input" type="radio" name="payment_method" id="payCod"
+                               value="cod" {% if method != "stripe" %}checked{% endif %}>
+                        <label class="form-check-label fw-semibold" for="payCod">Cash on Delivery</label>
+                        <div class="small text-muted">Pay when your order arrives.</div>
+                    </div>
+
+                    <div class="form-check border rounded p-3 ps-5">
+                        <input class="form-check-input" type="radio" name="payment_method" id="payStripe"
+                               value="stripe" {% if method == "stripe" %}checked{% endif %}
+                               {% if not stripe_on %}disabled{% endif %}>
+                        <label class="form-check-label fw-semibold" for="payStripe">
+                            Pay online <i class="fa fa-lock ms-1 text-success"></i>
+                        </label>
+                        <div class="small text-muted">
+                            {% if stripe_on %}
+                            {% if demo_gateway %}Demo payment page. No real money is used.{% else %}Card, UPI or netbanking with Razorpay's secure window. It opens after you place the order.{% endif %}
+                            {% else %}
+                            Online payment is not available right now.
+                            {% endif %}
+                        </div>
+                    </div>
+
+
+                                    <button type="button" class="btn btn-primary mt-3 step-next" data-next="">Done</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 mt-4">
+                        <a href="{% url 'cart_view' %}" class="btn btn-outline-secondary">
+                            <i class="fa fa-arrow-left me-1"></i>Back to cart
+                        </a>
+                        <button type="submit" class="btn btn-primary" id="placeOrderBtn">
+                            <i class="fa fa-check me-1"></i><span id="placeOrderLabel">Place order</span> &middot; ₹{{ data.total|inr:"-2" }}
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= SUMMARY ================= -->
+    <div class="col-lg-4">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <h5 class="fw-semibold mb-3">Order summary</h5>
+
+                <!-- The items are hidden until the customer opens them -->
+                <button type="button" class="btn btn-light w-100 d-flex justify-content-between align-items-center mb-2"
+                        data-bs-toggle="collapse" data-bs-target="#summaryItems"
+                        aria-expanded="false" aria-controls="summaryItems">
+                    <span><i class="fa fa-shopping-bag me-2"></i>{{ data.count }} item{{ data.count|pluralize }}</span>
+                    <i class="fa fa-angle-down" id="summaryItemsIcon"></i>
+                </button>
+
+                <div class="collapse" id="summaryItems">
+                    {% for line in data.lines %}
+                    <div class="d-flex justify-content-between small mb-1">
+                        <span>{{ line.product.name|truncatechars:28 }} &times; {{ line.quantity }}</span>
+                        <span>₹{{ line.line_total|inr:"-2" }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between mb-1">
+                    <span>Subtotal</span><span>₹{{ data.subtotal|inr:"-2" }}</span>
+                </div>
+
+                {% if data.savings > 0 %}
+                <div class="d-flex justify-content-between mb-1 text-success">
+                    <span>You save</span><span>₹{{ data.savings|inr:"-2" }}</span>
+                </div>
+                {% endif %}
+
+                <div class="d-flex justify-content-between mb-1">
+                    <span>Delivery</span>
+                    <span>{% if data.delivery %}₹{{ data.delivery|inr:"-2" }}{% else %}Free{% endif %}</span>
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between fs-5 fw-bold">
+                    <span>Total</span><span>₹{{ data.total|inr:"-2" }}</span>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Delivery details: one section open at a time. Continue ticks the section,
+// shows a one-line summary and opens the next one.
+(function () {
+    const steps = Array.from(document.querySelectorAll(".checkout-step"));
+    const val = function (id) { return (document.getElementById(id).value || "").trim(); };
+
+    const summaries = [
+        function () { return [val("customer_name"), val("phone")].filter(Boolean).join(" \u00b7 "); },
+        function () { return [val("address"), val("city"), [val("state"), val("pincode")].filter(Boolean).join(" ")].filter(Boolean).join(", "); },
+        function () { return document.getElementById("payStripe").checked ? "Pay online" : "Cash on Delivery"; }
+    ];
+
+    function requiredEmpty(step) {
+        let empty = false;
+        step.querySelectorAll("[data-req]").forEach(function (input) {
+            if (!input.value.trim()) {
+                input.classList.add("is-invalid");
+                const message = input.parentElement.querySelector(".invalid-feedback");
+                if (message && !message.textContent.trim()) { message.textContent = "This field is required."; }
+                empty = true;
+            }
+        });
+        return empty;
+    }
+
+    function markDone(index) {
+        const step = steps[index];
+        const dot = step.querySelector(".step-dot");
+        step.classList.add("step-done");
+        dot.innerHTML = '<i class="fa fa-check"></i>';
+        step.querySelector(".step-summary").textContent = summaries[index]();
+    }
+
+    function markOpen(index) {
+        const step = steps[index];
+        step.classList.remove("step-done");
+        step.querySelector(".step-dot").textContent = step.querySelector(".step-dot").dataset.n;
+        step.querySelector(".step-summary").textContent = "";
+    }
+
+    // Continue: check, tick, open the next section
+    document.querySelectorAll(".step-next").forEach(function (button, index) {
+        button.addEventListener("click", function () {
+            if (requiredEmpty(steps[index])) { return; }
+            markDone(index);
+            const next = steps[index + 1];
+            if (next) {
+                bootstrap.Collapse.getOrCreateInstance(next.querySelector(".collapse"), { toggle: false }).show();
+            } else {
+                bootstrap.Collapse.getOrCreateInstance(steps[index].querySelector(".collapse"), { toggle: false }).hide();
+            }
+        });
+    });
+
+    // Opening a section again (click its header) removes the tick while it is edited
+    steps.forEach(function (step, index) {
+        const panel = step.querySelector(".collapse");
+        panel.addEventListener("show.bs.collapse", function () { markOpen(index); });
+        panel.addEventListener("hidden.bs.collapse", function () {
+            if (step.dataset.touched === "1" || step.querySelector(".is-invalid") === null) {
+                if (!requiredEmptyQuiet(step)) { markDone(index); }
+            }
+        });
+    });
+
+    function requiredEmptyQuiet(step) {
+        return Array.from(step.querySelectorAll("[data-req]")).some(function (i) { return !i.value.trim(); });
+    }
+
+    // Typing clears the red mark
+    document.querySelectorAll("#checkoutForm .is-invalid").forEach(function (input) {
+        input.addEventListener("input", function () { input.classList.remove("is-invalid"); });
+    });
+    document.querySelectorAll("#checkoutForm input[data-req]").forEach(function (input) {
+        input.addEventListener("input", function () { input.classList.remove("is-invalid"); });
+    });
+
+    // On load: closed sections that are already filled (saved address) show their summary
+    steps.forEach(function (step, index) {
+        const open = step.querySelector(".collapse").classList.contains("show");
+        if (!open && !step.querySelector(".is-invalid") && !requiredEmptyQuiet(step)) { markDone(index); }
+    });
+})();
+</script>
+<script>
+// The arrow follows the items list: down when closed, up when open
+(function () {
+    const items = document.getElementById("summaryItems");
+    const icon = document.getElementById("summaryItemsIcon");
+
+    items.addEventListener("show.bs.collapse", function () {
+        icon.className = "fa fa-angle-up";
+    });
+
+    items.addEventListener("hide.bs.collapse", function () {
+        icon.className = "fa fa-angle-down";
+    });
+})();
+</script>
+<script>
+// The button says what will happen
+function updatePlaceOrderLabel() {
+    const online = document.getElementById("payStripe").checked;
+    document.getElementById("placeOrderLabel").textContent = online ? "Pay now" : "Place order";
+}
+document.querySelectorAll("input[name=payment_method]").forEach(function (radio) {
+    radio.addEventListener("change", updatePlaceOrderLabel);
+});
+updatePlaceOrderLabel();
+
+// Stop a double click from placing the order twice
+document.getElementById("checkoutForm").addEventListener("submit", function () {
+    const button = document.getElementById("placeOrderBtn");
+    const online = document.getElementById("payStripe").checked;
+    button.disabled = true;
+    button.innerHTML = '<i class="fa fa-spinner fa-spin me-1"></i>' + (online ? "Opening payment..." : "Placing order...");
+});
+</script>
+{% endblock %}

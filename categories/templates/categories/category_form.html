@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-6">
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <h4 class="fw-bold mb-4">{{ title }}</h4>
+
+                <form method="POST" id="categoryForm" enctype="multipart/form-data" novalidate>
+                    {% csrf_token %}
+
+                    <!-- Name -->
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Name</label>
+
+                        <input
+                            type="text"
+                            class="form-control"
+                            id="name"
+                            name="name"
+                            maxlength="100"
+                            placeholder="e.g. Mobiles"
+                            value="{{ data.name|default:'' }}"
+                            autofocus
+                        >
+                    </div>
+
+                    <!-- Parent -->
+                    <div class="mb-3">
+                        <label for="parent" class="form-label">Parent Category</label>
+
+                        <select class="form-select" id="parent" name="parent">
+                            <option value="" {% if not data.parent %}selected{% endif %}>None (top-level)</option>
+
+                            {% for p in parents %}
+                            <option value="{{ p.pk }}"
+                                {% if data.parent|stringformat:"s" == p.pk|stringformat:"s" %}selected{% endif %}>
+                                {{ p.path }}
+                            </option>
+                            {% endfor %}
+                        </select>
+
+                        <div class="form-text">Leave empty to make this a top-level category.</div>
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+
+                        <textarea
+                            class="form-control"
+                            id="description"
+                            name="description"
+                            rows="3"
+                            placeholder="Short description (optional)"
+                        >{{ data.description|default:'' }}</textarea>
+                    </div>
+
+                    <!-- Image -->
+                    <div class="mb-3">
+                        <label for="image" class="form-label">Image</label>
+
+                        {% if category.image %}
+                        <div class="mb-2">
+                            <img src="{{ category.image.url }}" alt="" height="70" class="rounded border">
+                            <span class="small text-muted ms-2">Choose a new file to replace it.</span>
+                        </div>
+                        {% endif %}
+
+                        <input
+                            type="file"
+                            class="form-control"
+                            id="image"
+                            name="image"
+                            accept=".jpg,.jpeg,.png,.webp"
+                        >
+
+                        <div class="form-text">JPG, PNG or WEBP, up to 2 MB (optional).</div>
+                    </div>
+
+                    <!-- Active -->
+                    <div class="form-check mb-3">
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="is_active"
+                            name="is_active"
+                            {% if data.is_active %}checked{% endif %}
+                        >
+                        <label class="form-check-label" for="is_active">
+                            Active (visible in the shop)
+                        </label>
+                    </div>
+
+                    <!-- Error -->
+                    {% if error %}
+                    <div class="alert alert-danger py-2 small">
+                        {{ error }}
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa fa-check me-1"></i>Save
+                        </button>
+
+                        <a href="{% url 'manage_categories' %}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'categories/js/script.js' %}"></script>
+{% endblock %}

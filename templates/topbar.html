@@ -1,0 +1,668 @@
+{% load static %}
+
+<style>
+/* ==========================================
+   ShopEase — Top bar (all links and account)
+   ========================================== */
+
+.app-topbar {
+    --top-text: #344054;
+    --top-border: #eaecf0;
+    --top-accent: #4f46e5;
+    --top-accent-bg: #eef2ff;
+
+    background: #ffffff;
+    border-bottom: 1px solid var(--top-border);
+    padding: 8px 16px;
+    z-index: 1030;
+}
+
+.app-topbar .topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: 12px;
+    color: #101828;
+    text-decoration: none;
+}
+
+.app-topbar .topbar-brand:hover { color: #101828; }
+
+.app-topbar .brand-logo {
+    width: 36px;
+    height: 36px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 10px;
+    background: #f2f4f7;
+    overflow: hidden;
+}
+
+.app-topbar .brand-logo img {
+    width: 32px;
+    height: 32px;
+    object-fit: contain;
+}
+
+.app-topbar .brand-name {
+    font-size: 20px;
+    font-weight: 750;
+    letter-spacing: -0.6px;
+    line-height: 1.2;
+}
+
+/* Links */
+
+.app-topbar .navbar-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    color: var(--top-text);
+    font-size: 13.5px;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.app-topbar .navbar-nav .nav-link:hover {
+    color: #3730a3;
+    background: #f8f9fc;
+}
+
+.app-topbar .navbar-nav .nav-link.active {
+    color: #4338ca;
+    background: var(--top-accent-bg);
+    font-weight: 650;
+}
+
+.app-topbar .topbar-icon {
+    font-size: 15px;
+    color: #667085;
+}
+
+.app-topbar .nav-link.active .topbar-icon,
+.app-topbar .nav-link:hover .topbar-icon {
+    color: #4338ca;
+}
+
+/* Cart badge (script.js and cart.js update every .cart-badge) */
+
+.app-topbar .cart-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 21px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 7px;
+    color: #4338ca;
+    background: #e0e7ff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* Account buttons */
+
+.app-topbar .topbar-user {
+    color: #667085;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.app-topbar .btn-top {
+    min-height: 38px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.app-topbar .btn-top-primary {
+    color: #ffffff;
+    background: var(--top-accent);
+    border: 1px solid var(--top-accent);
+}
+
+.app-topbar .btn-top-primary:hover {
+    color: #ffffff;
+    background: #4338ca;
+    border-color: #4338ca;
+}
+
+.app-topbar .btn-top-secondary {
+    color: #344054;
+    background: #ffffff;
+    border: 1px solid #d0d5dd;
+}
+
+.app-topbar .btn-top-secondary:hover {
+    color: #3730a3;
+    background: #f8f9fc;
+    border-color: #a5b4fc;
+}
+
+.app-topbar .btn-top-logout {
+    color: #b42318;
+    background: #ffffff;
+    border: 1px solid #fecdca;
+}
+
+.app-topbar .btn-top-logout:hover {
+    color: #912018;
+    background: #fef3f2;
+    border-color: #fda29b;
+}
+
+.app-topbar .topbar-guest-link {
+    color: #667085;
+    font-size: 12.5px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.app-topbar .topbar-guest-link:hover { color: var(--top-accent); }
+
+/* Profile icon */
+
+.app-topbar .profile-btn {
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d0d5dd;
+    border-radius: 50%;
+    color: #344054;
+    background: #ffffff;
+    font-size: 16px;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.app-topbar .profile-btn:hover,
+.app-topbar .profile-btn[aria-expanded="true"] {
+    color: #3730a3;
+    background: #eef2ff;
+    border-color: #a5b4fc;
+}
+
+/* Computer: roomier menu rows */
+.app-topbar .dropdown-menu { min-width: 200px; padding: 6px; }
+.app-topbar .dropdown-menu .dropdown-item { padding: 9px 12px; border-radius: 8px; font-size: 14.5px; }
+
+.app-topbar .btn-top.active {
+    color: #4338ca;
+    background: var(--top-accent-bg);
+    border-color: #a5b4fc;
+}
+
+{% if request.session.role == 'admin' %}
+/* ---------- Admin notification bell ---------- */
+.app-topbar .audit-bell { position: relative; display: inline-block; }
+
+.app-topbar .audit-bell-btn {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #d0d5dd;
+    border-radius: 50%;
+    color: #344054;
+    background: #ffffff;
+    font-size: 16px;
+    transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+
+.app-topbar .audit-bell-btn:hover,
+.app-topbar .audit-bell-btn[aria-expanded="true"] { color: #3730a3; background: #eef2ff; border-color: #a5b4fc; }
+
+.app-topbar .audit-bell-count {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 19px;
+    height: 19px;
+    padding: 0 5px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    color: #ffffff;
+    background: #d92d20;
+    font-size: 10.5px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.app-topbar .audit-bell-menu { width: 360px; max-width: calc(100vw - 20px); padding: 0; overflow: hidden; }
+
+.app-topbar .audit-bell-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid #eaecf0;
+    font-size: 14px;
+}
+
+.app-topbar .audit-bell-list { max-height: 360px; overflow-y: auto; }
+
+.app-topbar .audit-bell-item {
+    display: block;
+    padding: 10px 14px;
+    border-bottom: 1px solid #f2f4f7;
+    color: #344054;
+    text-decoration: none;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.app-topbar .audit-bell-item:hover { background: #f8f9fc; color: #344054; }
+.app-topbar .audit-bell-item.is-new { background: #eef2ff; }
+.app-topbar .audit-bell-item .who { font-weight: 600; color: #101828; }
+.app-topbar .audit-bell-item .when { display: block; margin-top: 2px; color: #667085; font-size: 11.5px; }
+.app-topbar .audit-bell-item .badge { font-size: 10px; margin-right: 4px; vertical-align: 1px; }
+
+.app-topbar .audit-bell-empty { padding: 22px 14px; text-align: center; color: #667085; font-size: 13px; }
+
+.app-topbar .audit-bell-foot {
+    display: block;
+    padding: 10px 14px;
+    border-top: 1px solid #eaecf0;
+    text-align: center;
+    color: #4338ca;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.app-topbar .audit-bell-foot:hover { background: #f8f9fc; }
+{% endif %}
+
+.app-topbar a:focus-visible,
+.app-topbar button:focus-visible {
+    outline: 2px solid var(--top-accent);
+    outline-offset: 2px;
+}
+
+/* Small screens: links open under the bar */
+
+@media (max-width: 991.98px) {
+    .app-topbar #topbarMenu {
+        max-height: calc(100dvh - 70px);
+        overflow-y: auto;
+        padding-top: 8px;
+    }
+
+    /* Account menu: shown open inside the panel (a floating menu was cut off by the
+       panel's scroll), with big rows that are easy to tap */
+    .app-topbar .topbar-account > .dropdown { width: 100%; }
+    .app-topbar .dropdown > .profile-btn { display: none; }
+    .app-topbar .dropdown > .dropdown-menu {
+        display: block;
+        position: static;
+        width: 100%;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none !important;
+        transform: none !important;
+    }
+    .app-topbar .dropdown-menu .dropdown-header { max-width: none !important; padding: 4px 2px 8px; font-size: 14px; }
+    .app-topbar .dropdown-menu .dropdown-divider { display: none; }
+    .app-topbar .dropdown-menu .dropdown-item {
+        padding: 12px 14px;
+        margin-bottom: 8px;
+        border: 1px solid #e4e7ec;
+        border-radius: 10px;
+        font-size: 15px;
+    }
+
+    .app-topbar .topbar-account {
+        flex-wrap: wrap;
+        padding: 8px 0 4px;
+    }
+}
+
+/* Categories button in front of the logo (on phones the logo is in the centre) */
+
+.app-topbar .mobile-menu-btn {
+    width: 44px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    color: var(--top-text);
+    background: transparent;
+    font-size: 20px;
+}
+
+.app-topbar .mobile-menu-btn:hover { color: #3730a3; background: #f8f9fc; }
+.app-topbar .mobile-menu-btn:focus-visible { outline: 2px solid var(--top-accent); outline-offset: 2px; }
+
+/* The button shows bars when the categories are closed and a cross when they are open */
+.app-topbar .mobile-menu-btn .icon-close { display: none; }
+html.sidebar-open .app-topbar .mobile-menu-btn { color: #4338ca; background: var(--top-accent-bg); }
+html.sidebar-open .app-topbar .mobile-menu-btn .icon-bars { display: none; }
+html.sidebar-open .app-topbar .mobile-menu-btn .icon-close { display: inline; }
+
+@media (max-width: 767.98px) {
+
+    /* Both side buttons are 44px wide, so the logo is exactly in the middle */
+    .app-topbar .navbar-toggler {
+        width: 44px;
+        height: 40px;
+        padding: 0;
+        margin-left: 0 !important;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .app-topbar .topbar-brand {
+        margin: 0 auto;
+    }
+}
+</style>
+
+
+<!-- ================= TOP BAR ================= -->
+
+{% with on_home=request.resolver_match.url_name %}
+<header class="app-topbar navbar navbar-expand-lg flex-shrink-0">
+
+    <div class="container-fluid p-0 gap-1">
+
+        {% if request.session.role != 'admin' %}
+        <!-- Categories button, in front of the logo: bars to open, cross to close -->
+
+        <button
+            type="button"
+            class="mobile-menu-btn"
+            data-sidebar-toggle
+            aria-controls="sidebarMenu"
+            aria-expanded="false"
+            aria-label="Show or hide categories"
+        >
+            <i class="fa fa-bars icon-bars" aria-hidden="true"></i>
+            <i class="fa fa-times icon-close" aria-hidden="true"></i>
+        </button>
+        {% endif %}
+
+        {% if request.session.role == 'admin' %}<span class="d-md-none flex-shrink-0" style="width: 38px;" aria-hidden="true"></span>{% endif %}
+
+        <!-- Brand -->
+
+        <a href="{% if request.session.role == 'admin' %}{% url 'dashboard' %}{% else %}{% url 'home' %}{% endif %}" class="topbar-brand">
+            <span class="brand-logo">
+                <img
+                    src="{% static 'img/logo.png' %}"
+                    alt=""
+                    width="32"
+                    height="32"
+                    onerror="this.style.display='none'"
+                >
+            </span>
+            <span class="brand-name">ShopEase</span>
+        </a>
+
+        <!-- Links button (below large screens) -->
+
+        {% if request.session.role == 'admin' %}
+        <!-- Admin bell for phones and tablets (computers have it in the account area) -->
+        {% include "audit/_bell.html" with bell_class="d-lg-none ms-auto" %}
+        {% endif %}
+
+        <button
+            class="navbar-toggler {% if request.session.role == 'admin' %}ms-1{% else %}ms-auto{% endif %}"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#topbarMenu"
+            aria-controls="topbarMenu"
+            aria-expanded="false"
+            aria-label="Open menu"
+        >
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="topbarMenu">
+
+            <!-- ===== Links ===== -->
+
+            <ul class="navbar-nav {% if request.session.role == 'admin' %}me-auto{% else %}ms-lg-auto{% endif %} gap-lg-1">
+
+                {% if request.session.role != 'admin' %}
+                    <!-- My Orders: only after the first successful order (same look as Wishlist and Cart) -->
+                    {% if show_my_orders %}
+                    <li class="nav-item">
+                        <a
+                            href="{% url 'my_orders' %}"
+                            class="nav-link {% if request.resolver_match.url_name == 'my_orders' or request.resolver_match.url_name == 'order_detail' or request.resolver_match.url_name == 'order_confirmation' %}active{% endif %}"
+                        >
+                            <i class="fa fa-list-alt topbar-icon" aria-hidden="true"></i>
+                            <span>My Orders</span>
+                        </a>
+                    </li>
+                    {% endif %}
+
+                    {% if on_home != 'home' %}
+                    <!-- <li class="nav-item">
+                        <a
+                            href="{% url 'product_list' %}"
+                            class="nav-link {% if request.resolver_match.url_name == 'product_list' or request.resolver_match.url_name == 'product_detail' %}active{% endif %}"
+                        >
+                            <i class="fa fa-shopping-bag topbar-icon" aria-hidden="true"></i>
+                            <span>Products</span>
+                        </a>
+                    </li> -->
+
+                    {% if request.session.user_id %}
+                        <li class="nav-item">
+                            <a
+                                href="{% url 'wishlist_list' %}"
+                                class="nav-link {% if request.resolver_match.url_name == 'wishlist_list' %}active{% endif %}"
+                            >
+                                <i class="fa fa-heart topbar-icon" aria-hidden="true"></i>
+                                <span>Wishlist</span>
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% endif %}
+
+                    <li class="nav-item cart-nav-item {% if not cart_count %}d-none{% endif %}">
+                        <a
+                            href="{% url 'cart_view' %}"
+                            class="nav-link {% if request.resolver_match.url_name == 'cart_view' or request.resolver_match.url_name == 'checkout' or request.resolver_match.url_name == 'checkout_options' %}active{% endif %}"
+                        >
+                            <i class="fa fa-shopping-cart topbar-icon" aria-hidden="true"></i>
+                            <span>Cart</span>
+                            <span class="cart-badge">{{ cart_count|default:0 }}</span>
+                        </a>
+                    </li>
+
+                    {% if on_home != 'home' %}
+                    {% if request.session.user_id or request.session.is_guest %}
+                        <li class="nav-item">
+                            <a
+                                href="{% url 'guest_lookup' %}"
+                                class="nav-link {% if request.resolver_match.url_name == 'guest_lookup' %}active{% endif %}"
+                            >
+                                <i class="fa fa-truck topbar-icon" aria-hidden="true"></i>
+                                <span>Track an order</span>
+                            </a>
+                        </li>
+                    {% endif %}
+                    {% endif %}
+                {% else %}
+
+                    <!-- Administration: Admin Only -->
+
+                    <li class="nav-item">
+                        <a
+                            href="{% url 'dashboard' %}"
+                            class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                        >
+                            <i class="fa fa-tachometer topbar-icon" aria-hidden="true"></i>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a
+                            href="{% url 'manage_products' %}"
+                            class="nav-link {% if request.resolver_match.url_name == 'manage_products' or request.resolver_match.url_name == 'add_product' or request.resolver_match.url_name == 'edit_product' or request.resolver_match.url_name == 'bulk_import_products' %}active{% endif %}"
+                        >
+                            <i class="fa fa-cubes topbar-icon" aria-hidden="true"></i>
+                            <span>Manage Products</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a
+                            href="{% url 'low_stock' %}"
+                            class="nav-link {% if request.resolver_match.url_name == 'low_stock' %}active{% endif %}"
+                        >
+                            <i class="fa fa-exclamation-triangle topbar-icon" aria-hidden="true"></i>
+                            <span>Low Stock</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a
+                            href="{% url 'admin_orders' %}"
+                            class="nav-link {% if request.resolver_match.url_name == 'admin_orders' or request.resolver_match.url_name == 'admin_order_detail' %}active{% endif %}"
+                        >
+                            <i class="fa fa-list-alt topbar-icon" aria-hidden="true"></i>
+                            <span>Orders</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a
+                            href="{% url 'manage_categories' %}"
+                            class="nav-link {% if request.resolver_match.url_name == 'manage_categories' or request.resolver_match.url_name == 'add_category' or request.resolver_match.url_name == 'edit_category' %}active{% endif %}"
+                        >
+                            <i class="fa fa-tags topbar-icon" aria-hidden="true"></i>
+                            <span>Manage Categories</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a
+                            href="{% url 'audit_list' %}"
+                            class="nav-link {% if request.resolver_match.url_name == 'audit_list' or request.resolver_match.url_name == 'audit_detail' %}active{% endif %}"
+                        >
+                            <i class="fa fa-history topbar-icon" aria-hidden="true"></i>
+                            <span>Audit Log</span>
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a
+                            href="{% url 'guest_lookup' %}"
+                            class="nav-link {% if request.resolver_match.url_name == 'guest_lookup' %}active{% endif %}"
+                        >
+                            <i class="fa fa-truck topbar-icon" aria-hidden="true"></i>
+                            <span>Track an order</span>
+                        </a>
+                    </li>
+
+                {% endif %}
+
+            </ul>
+
+
+            <!-- ===== Account ===== -->
+
+            <div class="topbar-account d-flex align-items-lg-center gap-2">
+
+                {% if request.session.user_id %}
+
+                    {% if request.session.is_guest %}
+
+                        <span class="topbar-user d-none d-xl-inline">
+                            <i class="fa fa-user-circle-o me-1" aria-hidden="true"></i>{{ request.session.username }}
+                        </span>
+
+                        <!-- A guest who has ordered can set a password and become a normal user -->
+                        {% if guest_has_ordered %}
+                            <a href="{% url 'edit_profile' %}"
+                               class="btn btn-top btn-top-secondary {% if request.resolver_match.url_name == 'edit_profile' %}active{% endif %}">
+                                <i class="fa fa-key me-1" aria-hidden="true"></i>Create password
+                            </a>
+                        {% endif %}
+
+                        <button type="button" id="logoutBtn" class="btn btn-top btn-top-logout">
+                            <i class="fa fa-sign-out me-1" aria-hidden="true"></i>Logout
+                        </button>
+
+                    {% else %}
+
+                        {% if request.session.role == 'admin' %}
+                        {% include "audit/_bell.html" with bell_class="d-none d-lg-inline-block" %}
+                        {% endif %}
+
+                        <!-- Profile icon: opens a small menu -->
+                        <div class="dropdown">
+                            <button type="button" class="profile-btn" data-bs-toggle="dropdown"
+                                    aria-expanded="false" aria-label="Account menu" title="{{ request.session.username }}">
+                                <i class="fa fa-user" aria-hidden="true"></i>
+                            </button>
+
+                            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                <li class="dropdown-header text-truncate" style="max-width: 220px;">
+                                    {{ request.session.username }}
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'edit_profile' %}">
+                                        <i class="fa fa-pencil me-2" aria-hidden="true"></i>Edit profile
+                                    </a>
+                                </li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <!-- Keep this ID for script.js (logout confirmation) -->
+                                    <button type="button" id="logoutBtn" class="dropdown-item text-danger">
+                                        <i class="fa fa-sign-out me-2" aria-hidden="true"></i>Logout
+                                    </button>
+                                </li>
+                            </ul>
+                        </div>
+
+                    {% endif %}
+
+                    <form method="POST" action="{% url 'logout' %}" id="logoutForm">
+                        {% csrf_token %}
+                    </form>
+
+                {% endif %}
+
+                <!-- Full screen on / off (script.js). Not shown on phones -->
+              {% if request.session.role != 'admin' %}   
+                <button type="button" id="fullscreenBtn" class="btn btn-top btn-top-secondary d-none d-md-inline-block"
+                        title="Full screen" aria-label="Toggle full screen">
+                    <i class="fa fa-expand" aria-hidden="true"></i>
+                </button>
+              {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</header>
+{% endwith %}

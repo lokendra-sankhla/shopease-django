@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">Order {{ order.order_number }}</h3>
+        <span class="text-muted small">Placed on {{ order.created_at|date:"d/m/Y, h:i A" }}</span>
+        <span class="badge text-bg-{{ order.status_badge }} ms-2">{{ order.get_status_display }}</span>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+
+
+        <a href="{% url 'invoice_pdf' enc %}" class="btn btn-outline-primary">
+            <i class="fa fa-download me-1"></i>Download bill
+        </a>
+
+        {% if owner and order.needs_online_payment %}
+        <form method="POST" action="{% url 'pay_now' enc %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success">
+                <i class="fa fa-lock me-1"></i>Pay ₹{{ order.total|inr:"-2" }} now
+            </button>
+        </form>
+        {% endif %}
+
+        {% if owner and order.can_customer_cancel %}
+        <form method="POST" action="{% url 'cancel_my_order' enc %}" id="cancelForm">
+            {% csrf_token %}
+            <button type="button" class="btn btn-outline-danger" id="cancelOrderBtn">
+                <i class="fa fa-times me-1"></i>Cancel order
+            </button>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+{% include "orders/_order_body.html" %}
+
+{% if can_review %}{% include "orders/_review_modal.html" %}{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+{% if can_review %}<script src="{% static 'orders/js/review.js' %}?v=1"></script>{% endif %}
+<script>
+$("#cancelOrderBtn").on("click", function () {
+    Swal.fire({
+        title: "Cancel this order?",
+        text: "The items will go back to stock.",
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#dc3545",
+        cancelButtonColor: "#6c757d",
+        confirmButtonText: "Yes, cancel",
+        cancelButtonText: "Keep order"
+    }).then(function (result) {
+        if (result.isConfirmed) { $("#cancelForm")[0].submit(); }
+    });
+});
+</script>
+{% endblock %}

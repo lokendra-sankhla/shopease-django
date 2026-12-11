@@ -1,0 +1,287 @@
+{% load static %}
+
+<style>
+/* ==========================================
+   ShopEase — Sidebar (categories only)
+   ========================================== */
+
+/* ---------- Left column: hamburger on top, categories right below it ---------- */
+
+.app-left {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+    background: #ffffff;
+}
+
+/* ---------- Categories panel ---------- */
+
+.app-sidebar {
+    --sidebar-width: 260px;
+    --sidebar-text: #344054;
+    --sidebar-muted: #98a2b3;
+    --sidebar-border: #eaecf0;
+    --sidebar-accent: #4f46e5;
+    --sidebar-accent-bg: #eef2ff;
+
+    width: var(--sidebar-width);
+    min-width: var(--sidebar-width);
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 4px 16px 18px 6px;
+    background: #ffffff;
+    box-shadow: none !important;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #d0d5dd transparent;
+    z-index: 1045;
+    box-sizing: border-box;
+
+    /* Hidden until the hamburger opens it (state is kept in html.sidebar-open) */
+    display: none;
+    flex-direction: column;
+}
+
+html.sidebar-open .app-sidebar { display: flex; }
+
+.sidebar-section-label {
+    display: block;
+    padding: 0 10px;
+    margin-bottom: 10px;
+    color: var(--sidebar-muted);
+    font-size: 10px;
+    font-weight: 750;
+    letter-spacing: 1.15px;
+    line-height: 1.5;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.app-sidebar .sidebar-nav .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 40px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    color: var(--sidebar-text);
+    background: transparent;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.45;
+    text-decoration: none;
+    transition: background-color 160ms ease, color 160ms ease;
+    box-sizing: border-box;
+}
+
+.app-sidebar .sidebar-nav .nav-link:hover {
+    color: #3730a3;
+    background: #f8f9fc;
+}
+
+.app-sidebar .sidebar-nav .nav-link.active {
+    color: #4338ca;
+    background: var(--sidebar-accent-bg);
+    font-weight: 650;
+}
+
+/* ---------- Category pills ---------- */
+
+.cat-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 40px;
+    padding: 2px 6px 2px 16px;
+    border-radius: 999px;
+    color: #101828;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.cat-row:hover { background: #f2f4f7; }
+
+.cat-row .cat-link {
+    flex: 1;
+    min-width: 0;
+    padding: 7px 0;
+    color: inherit;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.cat-row .cat-toggle {
+    width: 28px;
+    height: 28px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    color: inherit;
+    font-size: 12px;
+    transition: background-color 160ms ease;
+}
+
+.cat-row .cat-toggle:hover { background: rgb(16 24 40 / 10%); }
+
+/* Ancestor of the selected node: solid blue */
+.cat-row.in-path { background: #0d6efd; color: #ffffff; }
+.cat-row.in-path .cat-link { font-weight: 600; }
+.cat-row.in-path:hover { background: #0b5ed7; }
+.cat-row.in-path .cat-toggle:hover { background: rgb(255 255 255 / 22%); }
+
+/* Currently selected node: light blue */
+.cat-row.current { background: #e7f0ff; color: #0a58ca; }
+.cat-row.current:hover { background: #d6e6ff; }
+.cat-row.current .cat-toggle:hover { background: rgb(16 24 40 / 10%); }
+
+.cat-row .cat-toggle:focus-visible { outline: 2px solid #0d6efd; outline-offset: 1px; }
+.cat-row.in-path .cat-toggle:focus-visible { outline-color: #ffffff; }
+
+/* ---------- Product count (same look as the cart count in the top bar) ---------- */
+.cat-row .cat-count {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 21px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 7px;
+    color: #4338ca;
+    background: #e0e7ff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+/* On the solid blue rows the pill turns white-on-blue so it stays readable */
+.cat-row.in-path .cat-count { color: #ffffff; background: rgb(255 255 255 / 22%); }
+
+.category-nav > li { margin: 0; padding: 0; }
+.category-nav .nav-link { overflow-wrap: anywhere; }
+
+.sidebar-empty {
+    padding: 0 10px;
+    color: var(--sidebar-muted);
+    font-size: 13px;
+}
+
+.app-sidebar a:focus-visible,
+.app-sidebar button:focus-visible {
+    outline: 2px solid var(--sidebar-accent);
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-sidebar *, .app-sidebar *::before, .app-sidebar *::after {
+        transition: none !important;
+    }
+}
+
+/* ---------- Phones/tablets: categories float over the page, right below the button ---------- */
+
+@media (max-width: 767.98px) {
+
+    .app-sidebar {
+        position: absolute;
+        top: 0;                 /* right below the top bar */
+        bottom: 0;
+        left: 0;
+        width: min(235px, calc(100vw - 70px));      /* narrower than before (was 290px) */
+        min-width: 0;
+        max-width: calc(100vw - 70px);
+        z-index: 1020;
+        padding: 8px 8px 18px 4px;                  /* categories start at the left edge of the screen */
+        box-shadow: 12px 0 35px rgb(16 24 40 / 8%) !important;
+    }
+
+    /* Tighter rows and a smaller indent for the subcategories */
+    .cat-row { padding-left: 12px; }
+    .category-nav .collapse > ul { margin-left: .6rem !important; }
+}
+
+/* Gap between a parent row and its child list (any depth) */
+.cat-row + * {
+    margin-top: 8px;
+}
+
+/* ---------- Login button pinned to the bottom of the sidebar ---------- */
+.sidebar-footer {
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;              /* pushes it to the bottom when the list is short */
+    padding: 14px 6px 4px 10px;
+    background: #ffffff;
+    border-top: 1px solid var(--sidebar-border);
+}
+
+.sidebar-login-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 40px;
+    border-radius: 9px;
+    color: #ffffff;
+    background: var(--sidebar-accent);
+    font-size: 13.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: background-color 160ms ease;
+}
+
+.sidebar-login-btn:hover { color: #ffffff; background: #4338ca; }
+</style>
+
+<!-- ================= LEFT COLUMN: the categories (the button is in the top bar) ================= -->
+
+<div class="app-left">
+
+    <!-- Categories (open below the button, at the left edge) -->
+    <aside
+        class="app-sidebar"
+        id="sidebarMenu"
+        aria-label="Categories"
+    >
+        <nav aria-label="Categories" >
+
+            {% if category_menu %}
+                <ul class="nav flex-column sidebar-nav category-nav">
+                    {% for node in category_menu %}
+                        {% include "category_node.html" %}
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="sidebar-empty mb-0">No categories yet.</p>
+            {% endif %}
+
+        </nav>
+                
+
+        {% if not request.session.user_id %}
+        <div class="sidebar-footer">
+            <a href="{% url 'login' %}" class="sidebar-login-btn">
+                <i class="fa fa-sign-in" aria-hidden="true"></i>Login
+            </a>
+        </div>
+        {% endif %}
+
+    
+    </aside>
+
+</div>

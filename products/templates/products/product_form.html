@@ -1,0 +1,250 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">{{ title }}</h3>
+
+    <a href="{% url 'manage_products' %}" class="btn btn-outline-secondary">
+        <i class="fa fa-arrow-left me-1"></i>Products
+    </a>
+</div>
+
+<form method="POST" id="productForm" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+
+    <div class="row g-4">
+
+        <!-- ================= LEFT: DETAILS ================= -->
+        <div class="col-lg-7">
+
+            <!-- Basic details -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-semibold mb-3">Basic details</h5>
+
+                    <!-- Name -->
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Name</label>
+
+                        <input type="text" class="form-control" id="name" name="name" maxlength="200"
+                               placeholder="e.g. Classic T-Shirt" value="{{ data.name|default:'' }}" autofocus>
+                    </div>
+
+                    <div class="row">
+
+                        <!-- Category -->
+                        <div class="col-md-6 mb-3">
+                            <label for="category" class="form-label">Category</label>
+
+                            <select class="form-select" id="category" name="category">
+                                <option value="">-- Select category --</option>
+                                {% for c in categories %}
+                                <option value="{{ c.pk }}"
+                                    {% if data.category|stringformat:"s" == c.pk|stringformat:"s" %}selected{% endif %}>
+                                    {{ c.path }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Brand -->
+                        <div class="col-md-6 mb-3">
+                            <label for="brand" class="form-label">Brand</label>
+
+                            <select class="form-select" id="brand" name="brand">
+                                <option value="" {% if not data.brand %}selected{% endif %}>-- No brand --</option>
+                                {% for b in brands %}
+                                <option value="{{ b.pk }}"
+                                    {% if data.brand|stringformat:"s" == b.pk|stringformat:"s" %}selected{% endif %}>
+                                    {{ b.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+
+                            <input type="text" class="form-control form-control-sm mt-2" id="new_brand" name="new_brand"
+                                   maxlength="100" placeholder="...or type a new brand"
+                                   value="{{ data.new_brand|default:'' }}">
+                        </div>
+
+                    </div>
+
+                    <!-- Short description -->
+                    <div class="mb-3">
+                        <label for="short_description" class="form-label">Short description</label>
+
+                        <input type="text" class="form-control" id="short_description" name="short_description"
+                               maxlength="255" placeholder="One line shown on the product page"
+                               value="{{ data.short_description|default:'' }}">
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+
+                        <textarea class="form-control" id="description" name="description" rows="5"
+                                  placeholder="Full details (optional)">{{ data.description|default:'' }}</textarea>
+                    </div>
+
+                    <div class="row">
+
+                        <!-- Price -->
+                        <div class="col-md-6 mb-3">
+                            <label for="price" class="form-label">Price / MRP (₹)</label>
+
+                            <input type="number" class="form-control" id="price" name="price"
+                                   min="0.01" step="0.01" value="{{ data.price|default:'' }}">
+                        </div>
+
+                        <!-- Discount price -->
+                        <div class="col-md-6 mb-3">
+                            <label for="discount_price" class="form-label">Discount price (₹)</label>
+
+                            <input type="number" class="form-control" id="discount_price" name="discount_price"
+                                   min="0.01" step="0.01" value="{{ data.discount_price|default:'' }}">
+
+                            <div class="form-text">The price the customer pays. Must be lower than the price. Leave empty for no discount.</div>
+                        </div>
+
+                    </div>
+
+                    <!-- Switches -->
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="checkbox" id="is_active" name="is_active"
+                               {% if data.is_active %}checked{% endif %}>
+                        <label class="form-check-label" for="is_active">Active (visible in the shop)</label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="is_featured" name="is_featured"
+                               {% if data.is_featured %}checked{% endif %}>
+                        <label class="form-check-label" for="is_featured">Featured (shown on the home page)</label>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Stock and SKU -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-semibold mb-3">Stock</h5>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="stock" class="form-label">Stock</label>
+                            <input type="number" class="form-control" id="stock" name="stock"
+                                   min="0" step="1" value="{{ data.stock|default:'0' }}">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="sku" class="form-label">SKU</label>
+                            <input type="text" class="form-control" id="sku" name="sku" maxlength="50"
+                                   placeholder="Auto" value="{{ data.sku|default:'' }}">
+                            <div class="form-text">Leave empty to create it automatically.</div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= RIGHT: 3D MODEL ================= -->
+        <div class="col-lg-5">
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-semibold mb-3">3D model</h5>
+
+                    {% if product and product.model_3d %}
+                    <div class="alert alert-light border small py-2">
+                        <i class="fa fa-cube me-1"></i>Current model: {{ product.model_3d.name|cut:"products/models/" }}
+                        <div class="form-check mt-1">
+                            <input class="form-check-input" type="checkbox" name="remove_model" id="remove_model">
+                            <label class="form-check-label text-danger" for="remove_model">Remove this model</label>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <label for="model_3d" class="form-label">{% if product and product.model_3d %}Replace model{% else %}Upload model{% endif %}</label>
+
+                    <input type="file" class="form-control" id="model_3d" name="model_3d"
+                           accept=".glb" data-max-mb="{{ max_model_mb }}">
+
+                    <div class="form-text">
+                        One .glb file, up to {{ max_model_mb }} MB. Customers can rotate and zoom it.
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="card shadow-sm mb-4">
+                <div class="card-body p-4">
+
+                    <h5 class="fw-semibold mb-3">Pictures <span class="text-muted fs-6 fw-normal">(optional)</span></h5>
+
+                    {% if images %}
+                    <div class="row g-2 mb-3" id="existingImages">
+                        {% for image in images %}
+                        <div class="col-4">
+                            <div class="border rounded p-1 h-100 text-center small existing-image">
+                                <img src="{{ image.image.url }}" alt="" class="img-fluid rounded mb-1" style="height:70px; object-fit:cover; width:100%;">
+                                <div class="form-check d-flex justify-content-center gap-1 mb-0">
+                                    <input class="form-check-input" type="radio" name="primary_image"
+                                           id="primary_{{ image.pk }}" value="{{ image.pk }}" {% if image.is_primary %}checked{% endif %}>
+                                    <label class="form-check-label" for="primary_{{ image.pk }}">Main</label>
+                                </div>
+                                <div class="form-check d-flex justify-content-center gap-1 mb-0">
+                                    <input class="form-check-input remove-image" type="checkbox" name="remove_images"
+                                           id="remove_{{ image.pk }}" value="{{ image.pk }}">
+                                    <label class="form-check-label text-danger" for="remove_{{ image.pk }}">Remove</label>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    <label for="images" class="form-label">{% if images %}Add more pictures{% else %}Upload pictures{% endif %}</label>
+
+                    <input type="file" class="form-control" id="images" name="images" multiple
+                           accept=".jpg,.jpeg,.png,.webp" data-max-images="{{ max_images }}">
+
+                    <div class="form-text">
+                        Up to {{ max_images }} pictures (JPG, PNG or WEBP, 2 MB each). The one marked "Main"
+                        is shown on product cards and in the cart. Customers see the pictures and the 3D model together.
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Error -->
+    {% if error %}
+    <div class="alert alert-danger py-2 small">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <div class="d-flex gap-2 mb-4">
+        <button type="submit" class="btn btn-primary">
+            <i class="fa fa-check me-1"></i>Save
+        </button>
+
+        <a href="{% url 'manage_products' %}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+
+</form>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'products/js/script.js' %}?v=5"></script>
+{% endblock %}

@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Login{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 col-xl-4">
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                {% if is_admin_site %}
+                <h4 class="fw-bold mb-1">Admin login</h4>
+                <p class="text-muted small mb-4">Sign in to manage the shop.</p>
+                {% else %}
+                <h4 class="fw-bold mb-1">Welcome back</h4>
+                <p class="text-muted small mb-4">Login to continue shopping.</p>
+                {% endif %}
+
+                <form method="POST" id="loginForm" novalidate>
+                    {% csrf_token %}
+
+                    <!-- Page to open after login -->
+                    <input type="hidden" name="next" value="{{ next }}">
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+
+                        <input
+                            type="email"
+                            class="form-control"
+                            id="email"
+                            name="email"
+                            placeholder="you@example.com"
+                            value="{{ email|default:'' }}"
+                            autofocus
+                        >
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+
+                        <input
+                            type="password"
+                            class="form-control"
+                            id="password"
+                            name="password"
+                            placeholder="Your password"
+                        >
+                    </div>
+
+                    <!-- Error -->
+                    {% if error %}
+                    <div class="alert alert-danger py-2 small">
+                        {{ error }}
+                    </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fa fa-sign-in me-1"></i>Login
+                    </button>
+                </form>
+
+                {% if not is_admin_site %}
+                <hr class="my-4">
+
+                <p class="text-center small mb-2">
+                    New here?
+                    <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="fw-semibold text-decoration-none">Create an account</a>
+                </p>
+
+                <a href="{% url 'guest' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="btn btn-outline-secondary btn-sm w-100">
+                    <i class="fa fa-user me-1"></i>Continue as guest
+                </a>
+                {% endif %}
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'accounts/js/script.js' %}"></script>
+{% endblock %}

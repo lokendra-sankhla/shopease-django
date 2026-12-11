@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Demo payment{% endblock %}
+{% block content %}
+
+<div class="card shadow-sm mx-auto" style="max-width: 480px;">
+    <div class="card-header bg-warning-subtle text-center fw-semibold">
+        <i class="fa fa-flask me-1"></i>DEMO PAYMENT &middot; no real money
+    </div>
+    <div class="card-body p-4 text-center">
+
+        <p class="text-muted mb-1">Order {{ order.order_number }}</p>
+        <p class="fs-2 fw-bold mb-1">₹{{ order.total|inr:"-2" }}</p>
+        <p class="small text-muted mb-4">This page pretends to be a payment gateway. Choose what should happen.</p>
+
+        <form method="POST" action="{% url 'demo_pay' enc %}" class="d-grid gap-2">
+            {% csrf_token %}
+            <button type="submit" name="result" value="pay" class="btn btn-success btn-lg">
+                <i class="fa fa-check me-1"></i>Pay ₹{{ order.total|inr:"-2" }} (success)
+            </button>
+            <button type="submit" name="result" value="fail" class="btn btn-outline-danger">
+                <i class="fa fa-times me-1"></i>Make the payment fail
+            </button>
+        </form>
+
+        <a href="{% url 'payment_cancelled' enc %}" class="btn btn-link mt-2">Cancel and go to my order</a>
+
+    </div>
+</div>
+
+{% endblock %}

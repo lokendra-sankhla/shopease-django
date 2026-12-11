@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Audit entry{% endblock %}
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h3 class="fw-bold mb-0"><i class="fa fa-history text-primary me-2"></i>Audit entry</h3>
+    <a href="{% url 'audit_list' %}?from=&to=" class="btn btn-outline-secondary">
+        <i class="fa fa-arrow-left me-1"></i>Back to the log
+    </a>
+</div>
+
+<div class="row g-3">
+
+    <div class="col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-body p-4">
+
+                <span class="badge text-bg-{{ entry.badge }} mb-2">{{ entry.get_action_display }}</span>
+                <h5 class="fw-semibold mb-1">{{ entry.summary|default:"-" }}</h5>
+                {% if entry.object_repr %}
+                <div class="text-muted mb-3">{{ entry.object_type }}: {{ entry.object_repr }}</div>
+                {% endif %}
+
+                <dl class="row small mb-0">
+                    <dt class="col-4">Date &amp; time</dt>
+                    <dd class="col-8">{{ entry.created_at|date:"d/m/Y, h:i:s A" }}</dd>
+
+                    <dt class="col-4">User</dt>
+                    <dd class="col-8">
+                        {{ entry.user_name|default:"-" }}
+                        {% if entry.user_email %}<br><span class="text-muted">{{ entry.user_email }}</span>{% endif %}
+                        {% if entry.user_role %}<span class="badge text-bg-light border ms-1">{{ entry.user_role }}</span>{% endif %}
+                    </dd>
+
+                    <dt class="col-4">Module</dt>
+                    <dd class="col-8">{{ entry.module }}</dd>
+
+                    <dt class="col-4">Record ID</dt>
+                    <dd class="col-8">{{ entry.object_id|default:"-" }}</dd>
+
+                    <dt class="col-4">IP address</dt>
+                    <dd class="col-8">{{ entry.ip_address|default:"-" }}</dd>
+
+                    <dt class="col-4">Page</dt>
+                    <dd class="col-8 text-break">{% if entry.path %}{{ entry.method }} {{ entry.path }}{% else %}-{% endif %}</dd>
+                </dl>
+
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-body p-4">
+
+                <h6 class="fw-semibold mb-3">What changed</h6>
+
+                {% if entry.changes %}
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr><th>Field</th><th>Before</th><th>After</th></tr>
+                        </thead>
+                        <tbody>
+                            {% for change in entry.changes %}
+                            <tr>
+                                <td class="fw-semibold">{{ change.label }}</td>
+                                <td class="text-danger text-break">{{ change.old|default:"—" }}</td>
+                                <td class="text-success text-break">{{ change.new|default:"—" }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted mb-0">No field details for this entry.</p>
+                {% endif %}
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

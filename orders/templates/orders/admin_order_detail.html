@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">Order {{ order.order_number }}</h3>
+        <span class="text-muted small">
+            {{ order.created_at|date:"d/m/Y, h:i A" }} &middot; {{ order.customer_name }}
+            {% if order.user.is_guest %}(Guest){% endif %}
+        </span>
+        <span class="badge text-bg-{{ order.status_badge }} ms-2">{{ order.get_status_display }}</span>
+    </div>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'admin_orders' %}" class="btn btn-outline-secondary"><i class="fa fa-arrow-left me-1"></i>All orders</a>
+        <a href="{% url 'invoice_pdf' enc %}" class="btn btn-outline-primary"><i class="fa fa-download me-1"></i>Invoice</a>
+    </div>
+</div>
+
+<!-- ================= CHANGE STATUS ================= -->
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        {% if order.next_statuses or order.can_admin_cancel %}
+        <form method="POST" action="{% url 'admin_update_status' enc %}" id="statusForm" class="row g-2 align-items-end">
+            {% csrf_token %}
+            <div class="col-12 col-md-4 col-lg-3">
+                <label class="form-label mb-1" for="newStatus">Change status</label>
+                <select name="status" id="newStatus" class="form-select">
+                    <option value="">Choose...</option>
+                    {% for value, label in order.next_statuses %}
+                    <option value="{{ value }}">{{ label }}</option>
+                    {% endfor %}
+                    {% if order.can_admin_cancel %}<option value="cancelled">Cancel order</option>{% endif %}
+                </select>
+            </div>
+            <div class="col-12 col-md-auto">
+                <button type="submit" class="btn btn-primary">Update</button>
+            </div>
+        </form>
+        {% else %}
+        <span class="text-muted">This order is {{ order.get_status_display|lower }}, so its status can no longer be changed.</span>
+        {% endif %}
+    </div>
+</div>
+
+{% include "orders/_order_body.html" %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'orders/js/script.js' %}"></script>
+{% endblock %}

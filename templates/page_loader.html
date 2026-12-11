@@ -1,0 +1,219 @@
+{% load static %}
+{# Full-page loader. Included once, right after <body> in base.html. #}
+{# Shows on first load and while moving to another page. Hide/show by hand: PageLoader.show("message") / PageLoader.hide() #}
+
+<style>
+    #page-loader {
+        position: fixed;
+        inset: 0;
+        z-index: 3000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 18px;
+        background: #f8f9fc;
+        opacity: 1;
+        visibility: visible;
+        transition: opacity .35s ease, visibility .35s ease;
+    }
+    #page-loader.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    /* Navigating away: soft overlay so the old page stays faintly visible */
+    #page-loader.is-nav { background: rgba(248, 249, 252, .82); backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); }
+
+    /* Thin progress bar on top */
+    #page-loader .pl-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; overflow: hidden; background: #e0e7ff; }
+    #page-loader .pl-bar::before {
+        content: "";
+        position: absolute;
+        top: 0; bottom: 0; left: 0;
+        width: 40%;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #4f46e5, #818cf8);
+        animation: plBar 1.3s ease-in-out infinite;
+    }
+
+    /* Logo with a spinning ring */
+    #page-loader .pl-spinner { position: relative; width: 96px; height: 96px; display: flex; align-items: center; justify-content: center; }
+    #page-loader .pl-spinner::before,
+    #page-loader .pl-spinner::after { content: ""; position: absolute; inset: 0; border-radius: 50%; }
+    #page-loader .pl-spinner::before { border: 3px solid #e0e7ff; }
+    #page-loader .pl-spinner::after {
+        border: 3px solid transparent;
+        border-top-color: #4f46e5;
+        border-right-color: #818cf8;
+        animation: plSpin .9s cubic-bezier(.5, .15, .5, .85) infinite;
+    }
+    #page-loader .pl-logo {
+        width: 68px; height: 68px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 4px 16px rgba(79, 70, 229, .18);
+        display: flex; align-items: center; justify-content: center;
+        overflow: hidden;
+        animation: plPulse 1.6s ease-in-out infinite;
+    }
+    #page-loader .pl-logo img { width: 70%; height: 70%; object-fit: contain; }
+
+    #page-loader .pl-text { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    #page-loader .pl-brand { font-size: 1.15rem; font-weight: 700; letter-spacing: .2px; color: #101828; }
+    #page-loader .pl-msg { font-size: .8rem; color: #667085; }
+    #page-loader .pl-dots::after { content: ""; animation: plDots 1.4s steps(4, end) infinite; }
+
+    @keyframes plSpin  { to { transform: rotate(360deg); } }
+    @keyframes plBar   { 0% { left: -40%; } 100% { left: 100%; } }
+    @keyframes plPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(.93); } }
+    @keyframes plDots  { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75%, 100% { content: "..."; } }
+
+    @media (prefers-reduced-motion: reduce) {
+        #page-loader .pl-spinner::after { animation-duration: 2.4s; }
+        #page-loader .pl-logo, #page-loader .pl-dots::after { animation: none; }
+        #page-loader .pl-bar::before { animation-duration: 3s; }
+    }
+</style>
+
+<!-- Without JavaScript the loader could never be closed, so hide it -->
+<noscript><style>#page-loader { display: none !important; }</style></noscript>
+
+<div id="page-loader" role="status" aria-live="polite" aria-label="Loading">
+    <div class="pl-bar"></div>
+
+    <div class="pl-spinner">
+        <div class="pl-logo"><img src="{% static 'img/logo.png' %}" alt=""></div>
+    </div>
+
+    <div class="pl-text">
+        <div class="pl-brand">ShopEase</div>
+        <div class="pl-msg"><span class="pl-msg-text">Loading</span><span class="pl-dots"></span></div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var loader = document.getElementById("page-loader");
+    if (!loader) { return; }
+
+    var SHOW_DELAY = 2000;      // ms: quick page changes never flash the loader
+    var MAX_VISIBLE = 10000;   // ms: safety net (downloads, cancelled navigation)
+    var msgBox = loader.querySelector(".pl-msg-text");
+    var showTimer = null;
+    var safetyTimer = null;
+
+    function hide() {
+        clearTimeout(showTimer);
+        clearTimeout(safetyTimer);
+        loader.classList.add("is-hidden");
+        loader.setAttribute("aria-hidden", "true");
+        setTimeout(setMessage, 400);   // back to "Loading" after the fade-out
+    }
+
+    function setMessage(text) {
+        if (msgBox) { msgBox.textContent = text || "Loading"; }
+    }
+
+    function show(message) {
+        setMessage(message);
+        clearTimeout(showTimer);
+        clearTimeout(safetyTimer);
+        loader.classList.add("is-nav");
+        loader.classList.remove("is-hidden");
+        loader.removeAttribute("aria-hidden");
+        safetyTimer = setTimeout(hide, MAX_VISIBLE);
+    }
+
+    function showSoon() {
+        clearTimeout(showTimer);
+        showTimer = setTimeout(function () { show(); }, SHOW_DELAY);
+    }
+
+    // ---------- First load: the loader is visible from the first paint ----------
+    safetyTimer = setTimeout(hide, MAX_VISIBLE);
+
+    if (document.readyState === "complete") {
+        hide();
+    } else {
+        window.addEventListener("load", function () {
+            loader.classList.remove("is-nav");
+            hide();
+        });
+    }
+
+    // Back/forward button can restore the page from cache: never leave the loader on
+    window.addEventListener("pageshow", function (event) {
+        if (event.persisted) { hide(); }
+    });
+
+    // ---------- Moving to another page ----------
+    function isPlainLeftClick(event) {
+        return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
+    }
+
+    document.addEventListener("click", function (event) {
+        if (!isPlainLeftClick(event)) { return; }
+
+        var link = event.target.closest && event.target.closest("a[href]");
+        if (!link || link.hasAttribute("data-no-loader") || link.hasAttribute("download")) { return; }
+        if (link.target && link.target !== "_self") { return; }
+
+        var href = link.getAttribute("href");
+        if (!href || href.charAt(0) === "#" || /^(javascript|mailto|tel|sms|blob|data):/i.test(href)) { return; }
+        if (link.hasAttribute("data-bs-toggle") || link.hasAttribute("data-lightbox")) { return; }
+
+        var url;
+        try { url = new URL(link.href, window.location.href); } catch (e) { return; }
+        if (url.origin !== window.location.origin) { return; }
+        if (url.pathname === window.location.pathname && url.search === window.location.search && url.hash) { return; }
+
+        // Other click handlers (AJAX, confirmations) run after this one: if they cancel the click, do nothing
+        setTimeout(function () {
+            if (!event.defaultPrevented) { showSoon(); }
+        }, 0);
+    });
+
+    document.addEventListener("submit", function (event) {
+        var form = event.target;
+        if (!form || form.hasAttribute("data-no-loader")) { return; }
+        if (form.target && form.target !== "_self") { return; }
+
+        setTimeout(function () {
+            if (!event.defaultPrevented) { showSoon(); }
+        }, 0);
+    });
+
+    // Navigation started from JavaScript (location.href = ...), e.g. after a SweetAlert confirm
+    window.addEventListener("beforeunload", showSoon);
+
+    window.PageLoader = { show: show, hide: hide };
+
+    // ---------- Cart: + and - quantity buttons ----------
+    // The cart page saves the quantity with fetch() (no page change). Watch those requests
+    // (.../item/update/<id>/) and keep the loader on until the server has answered.
+    // Rejected clicks (below 1, above the maximum) never send a request, so no loader there.
+    var CART_UPDATE_URL = "/item/update/";
+    var cartRequests = 0;
+    var originalFetch = window.fetch;
+
+    if (typeof originalFetch === "function") {
+        window.fetch = function (input) {
+            var url = typeof input === "string" ? input : (input && input.url) || "";
+
+            if (url.indexOf(CART_UPDATE_URL) === -1) {
+                return originalFetch.apply(this, arguments);
+            }
+
+            cartRequests++;
+            show("Updating cart");
+
+            function done() {
+                cartRequests = Math.max(0, cartRequests - 1);
+                if (cartRequests === 0) { hide(); }
+            }
+
+            var request = originalFetch.apply(this, arguments);
+            request.then(done, done);
+            return request;
+        };
+    }
+})();
+</script>

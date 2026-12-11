@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Payment{% endblock %}
+{% block content %}
+
+<div class="card shadow-sm mx-auto" style="max-width: 480px;">
+    <div class="card-body p-4 text-center">
+
+        <i class="fa fa-lock fa-3x text-success mb-3"></i>
+        <h4 class="fw-bold">Secure payment</h4>
+        <p class="text-muted mb-1">Order {{ order.order_number }}</p>
+        <p class="fs-3 fw-bold mb-3">₹{{ order.total|inr:"-2" }}</p>
+
+        <p class="small text-muted" id="payHint">The payment window opens by itself. If it does not, press the button.</p>
+
+        <button type="button" class="btn btn-success btn-lg w-100 mb-2" id="payBtn">
+            <i class="fa fa-lock me-1"></i>Pay ₹{{ order.total|inr:"-2" }}
+        </button>
+
+        <a href="{% url 'payment_cancelled' enc %}" class="btn btn-link">Cancel and go to my order</a>
+
+        <!-- Filled by the script after the payment, then sent to the server to be checked -->
+        <form method="POST" action="{% url 'payment_return' enc %}" id="rzpForm" class="d-none">
+            {% csrf_token %}
+            <input type="hidden" name="razorpay_payment_id" id="rzpPaymentId">
+            <input type="hidden" name="razorpay_order_id" id="rzpOrderId">
+            <input type="hidden" name="razorpay_signature" id="rzpSignature">
+        </form>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+(function () {
+    const button = document.getElementById("payBtn");
+    const hint = document.getElementById("payHint");
+
+    const options = {
+        key: "{{ key_id|escapejs }}",
+        amount: "{{ amount }}",
+        currency: "{{ currency|escapejs }}",
+        name: "{{ shop_name|escapejs }}",
+        description: "Order {{ order.order_number|escapejs }}",
+        order_id: "{{ gateway_order_id|escapejs }}",
+        prefill: {
+            name: "{{ order.customer_name|escapejs }}",
+            email: "{{ order.email|escapejs }}",
+            contact: "{{ order.phone|escapejs }}"
+        },
+        theme: { color: "#0d6efd" },
+        handler: function (response) {
+            document.getElementById("rzpPaymentId").value = response.razorpay_payment_id;
+            document.getElementById("rzpOrderId").value = response.razorpay_order_id;
+            document.getElementById("rzpSignature").value = response.razorpay_signature;
+            button.disabled = true;
+            button.textContent = "Checking your payment...";
+            document.getElementById("rzpForm").submit();
+        },
+        modal: {
+            ondismiss: function () {
+                hint.textContent = "The payment window was closed. You can try again or cancel.";
+            }
+        }
+    };
+
+    function openWindow() {
+        if (typeof Razorpay === "undefined") {
+            hint.textContent = "Could not load the payment window. Check your internet and reload this page.";
+            return;
+        }
+
+        const rzp = new Razorpay(options);
+
+        rzp.on("payment.failed", function (response) {
+            hint.textContent = "Payment failed: " + (response.error && response.error.description ? response.error.description : "please try again.");
+        });
+
+        rzp.open();
+    }
+
+    button.addEventListener("click", openWindow);
+    window.addEventListener("load", openWindow);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,60 @@
+
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Wishlist{% endblock %}
+
+{% block content %}
+
+<style>
+    /* The card edge closes the list, so the last row needs no line of its own */
+    #wishlistGrid .wishlist-line:last-child { border-bottom: 0 !important; }
+</style>
+
+<h3 class="fw-bold mb-1">My Wishlist</h3>
+{% if lines %}
+
+<div class="card shadow-sm">
+    <div class="card-body p-0" id="wishlistGrid" data-wishlist-page>
+
+        {% include "products/_wishlist_lines.html" %}
+
+    </div>
+</div>
+
+<!-- Load 10 more -->
+{% include "products/_load_more.html" with target="#wishlistGrid" %}
+
+<a href="{% url 'home' %}"
+   class="btn btn-link text-decoration-none mt-2 px-0">
+
+    <i class="fa fa-arrow-left me-1"></i>
+    Continue shopping
+
+</a>
+
+{% else %}
+
+<div class="card shadow-sm">
+    <div class="card-body text-center p-5">
+
+        <i class="fa fa-heart-o fa-4x text-secondary mb-3"></i>
+
+        <h5 class="fw-semibold">
+            Your wishlist is empty
+        </h5>
+
+        <p class="text-muted">
+            Tap the heart on any product to save it here.
+        </p>
+
+        <a href="{% url 'product_list' %}" class="btn btn-primary">
+            Browse products
+        </a>
+
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}

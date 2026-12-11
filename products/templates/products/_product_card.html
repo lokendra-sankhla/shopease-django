@@ -1,0 +1,111 @@
+<!-- One product card (used on category, product list, wishlist and product pages).
+     data-stock-status keeps the stock state in the page, but it is not shown. -->
+<div class="{{ cols|default:'col-6 col-sm-4 col-md-3 col-xl-2' }} product-col" data-stock-status="{{ product.stock_status }}">
+    <div class="card h-100 border-0 shadow-sm product-card-sm">
+
+        <!-- Image (click = lightbox) -->
+        <div class="position-relative">
+
+            <div class="ratio ratio-4x3 bg-secondary-subtle rounded-top overflow-hidden">
+                {% with image=product.main_image %}
+                    {% if image %}
+                        <button type="button" class="lightbox-trigger p-0 border-0 bg-transparent"
+                                data-lightbox-src="{{ image.image.url }}"
+                                data-lightbox-title="{{ product.name }}"
+                                aria-label="View a larger image of {{ product.name }}">
+                            <img src="{{ image.image.url }}" alt="{{ product.name }}" loading="lazy"
+                                 class="object-fit-cover w-100 h-100">
+                        </button>
+                    {% else %}
+                        <div class="d-flex align-items-center justify-content-center text-secondary">
+                            <i class="fa fa-picture-o fa-2x"></i>
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            {% if product.discount_percent %}
+            <span class="badge text-bg-success position-absolute top-0 start-0 m-2 card-badge">
+                {{ product.discount_percent }}% OFF
+            </span>
+            {% endif %}
+
+            {% if product.model_3d %}
+            <span class="badge text-bg-dark position-absolute bottom-0 start-0 m-2 card-badge">
+                <i class="fa fa-cube me-1"></i>3D
+            </span>
+            {% endif %}
+
+            <!-- Wishlist heart, and the cart icon right below it -->
+            <div class="position-absolute top-0 end-0 m-2 d-flex flex-column gap-2">
+
+                {% if request.session.user_id %}
+                <button type="button"
+                        class="btn btn-light btn-sm rounded-circle shadow-sm wishlist-btn card-icon-btn"
+                        data-url="{% url 'toggle_wishlist' product.encrypted_pk %}"
+                        {% if remove_on_unwishlist %}data-remove-card="1"{% endif %}
+                        title="Wishlist">
+                    <i class="fa {% if product.in_wishlist %}fa-heart text-danger{% else %}fa-heart-o{% endif %}"></i>
+                </button>
+                {% else %}
+                <a href="{% url 'login' %}?next={{ request.get_full_path|urlencode }}"
+                   class="btn btn-light btn-sm rounded-circle shadow-sm card-icon-btn"
+                   title="Login to use the wishlist">
+                    <i class="fa fa-heart-o"></i>
+                </a>
+                {% endif %}
+
+                <!-- Cart icon: only when the product has one option and is in stock -->
+                {% with quick=product.quick_add_variant %}
+                    {% if quick %}
+                    <button type="button"
+                            class="btn btn-light btn-sm rounded-circle shadow-sm add-to-cart-btn card-icon-btn"
+                            data-variant="{{ quick.pk }}" data-url="{% url 'add_to_cart' %}"
+                            title="Add to Cart">
+                        <i class="fa fa-cart-plus"></i>
+                    </button>
+                    {% endif %}
+                {% endwith %}
+
+            </div>
+
+        </div>
+
+        <!-- Details -->
+        <div class="card-body p-2 d-flex flex-column">
+
+            <div class="product-name fw-semibold mb-1" title="{{ product.name }}">
+                {{ product.name|truncatechars:40 }}
+            </div>
+
+            <!-- Rating -->
+            <div class="small mb-1 product-rating">
+                {% if product.review_count %}
+                    <span class="text-warning">
+                        {% for icon in product.stars %}<i class="fa {{ icon }}"></i>{% endfor %}
+                    </span>
+                    <span class="text-muted">({{ product.review_count }})</span>
+                {% else %}
+                    <span class="text-muted">No reviews yet</span>
+                {% endif %}
+            </div>
+
+            <div class="mt-auto">
+
+                <!-- Price -->
+                <span class="fw-bold">₹{{ product.selling_price|inr:"-2" }}</span>
+                {% if product.discount_percent %}
+                <span class="text-muted text-decoration-line-through small ms-1">₹{{ product.price|inr:"-2" }}</span>
+                {% endif %}
+
+                <!-- Opens the product page -->
+                <a href="{% url 'product_detail' product.slug %}" class="btn btn-outline-primary btn-sm w-100 mt-2 py-1">
+                    Details
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+</div>

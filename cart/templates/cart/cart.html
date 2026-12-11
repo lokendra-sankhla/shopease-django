@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}My Cart{% endblock %}
+{% block content %}
+
+<h3 class="fw-bold mb-3">My Cart</h3>
+
+{% if data.lines %}
+
+<div class="row g-4">
+
+    <!-- ================= ITEMS ================= -->
+    <div class="col-lg-8">
+
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+
+                {% for line in data.lines %}
+                <div class="cart-line d-flex gap-3 p-3 {% if not forloop.last %}border-bottom{% endif %} {% if not line.available %}bg-light{% endif %}"
+                     data-max="{{ line.max_quantity }}">
+
+                    <!-- Image (click = larger image; the product name opens the product page) -->
+                    <div class="flex-shrink-0">
+                        {% if line.image %}
+                            <button type="button" class="lightbox-trigger p-0 border-0 bg-transparent"
+                                    data-lightbox-src="{{ line.image.image.url }}"
+                                    data-lightbox-title="{{ line.product.name }}"
+                                    aria-label="View a larger image of {{ line.product.name }}">
+                                <img src="{{ line.image.image.url }}" alt="" width="90" height="90"
+                                     class="rounded object-fit-cover {% if not line.available %}opacity-50{% endif %}">
+                            </button>
+                        {% else %}
+                            <a href="{% url 'product_detail' line.product.slug %}" class="d-block">
+                                <span class="d-flex align-items-center justify-content-center bg-secondary-subtle rounded text-secondary"
+                                      style="width:90px;height:90px;">
+                                    <i class="fa fa-picture-o fa-2x"></i>
+                                </span>
+                            </a>
+                        {% endif %}
+                    </div>
+
+                    <!-- Details -->
+                    <div class="flex-grow-1" style="min-width: 0;">
+
+                        <!-- Line 1: product name | quantity | Remove (all on one line) -->
+                        <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-2">
+
+                            <a href="{% url 'product_detail' line.product.slug %}"
+                               class="fw-semibold text-dark text-decoration-none flex-grow-1"
+                               style="min-width: 160px;">
+                                {{ line.product.name }}
+                            </a>
+
+                            <div class="d-flex align-items-center gap-3 flex-shrink-0">
+
+                                {% if line.available %}
+                                <!-- Quantity -->
+                                <div class="input-group input-group-sm flex-nowrap" style="width: 112px;">
+                                    <button type="button" class="btn btn-outline-secondary cart-qty-btn" data-step="-1"
+                                            data-url="{% url 'update_cart_item' line.encrypted_pk %}">&minus;</button>
+
+                                    <input type="text" class="form-control text-center px-0 cart-qty-input" value="{{ line.quantity }}"
+                                           inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off"
+                                           data-url="{% url 'update_cart_item' line.encrypted_pk %}"
+                                           data-last="{{ line.quantity }}"
+                                           aria-label="Quantity of {{ line.product.name }}">
+
+                                    <button type="button" class="btn btn-outline-secondary cart-qty-btn" data-step="1"
+                                            data-url="{% url 'update_cart_item' line.encrypted_pk %}">+</button>
+                                </div>
+                                {% endif %}
+
+                                <button type="button" class="btn btn-link btn-sm text-danger p-0 text-decoration-none text-nowrap cart-remove-btn"
+                                        data-url="{% url 'remove_cart_item' line.encrypted_pk %}">
+                                    <i class="fa fa-trash me-1"></i>
+                                </button>
+
+                                {% if can_use_wishlist and line.available %}
+                                <!-- Heart: only adds / removes the product in the wishlist. The cart is not touched. -->
+                                <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none text-nowrap cart-wishlist-btn"
+                                        data-url="{% url 'toggle_wishlist' line.product_enc %}"
+                                        title="{% if line.wishlisted %}Remove from wishlist{% else %}Add to wishlist{% endif %}"
+                                        aria-label="Wishlist: {{ line.product.name }}"
+                                        aria-pressed="{% if line.wishlisted %}true{% else %}false{% endif %}">
+                                    <i class="fa {% if line.wishlisted %}fa-heart text-danger{% else %}fa-heart-o{% endif %}"></i>
+                                </button>
+                                {% endif %}
+
+                            </div>
+                        </div>
+
+                        <!-- Line 2: variant and SKU -->
+                        <div class="small text-muted mt-1">
+                            {% if line.variant.label != "Default" %}{{ line.variant.label }} &middot; {% endif %}SKU {{ line.variant.sku }}
+                        </div>
+
+                        <!-- Line 3: price, line total, notes -->
+                        <div class="d-flex flex-wrap align-items-center column-gap-3 row-gap-1 mt-1">
+
+                            <span>
+                                <span class="fw-semibold">₹{{ line.unit_price|inr:"-2" }}</span>
+                                {% if line.mrp > line.unit_price %}
+                                <span class="text-muted text-decoration-line-through small ms-1">₹{{ line.mrp|inr:"-2" }}</span>
+                                {% endif %}
+                            </span>
+
+                            {% if line.available %}
+                            <span class="small text-muted">
+                                Total: <span class="fw-semibold text-dark cart-line-total">₹{{ line.line_total|inr:"-2" }}</span>
+                            </span>
+
+                            <span class="small text-warning cart-max-note {% if line.quantity < line.max_quantity %}d-none{% endif %}">Maximum quantity</span>
+                            {% else %}
+                            <span class="badge text-bg-danger">{{ line.reason }}</span>
+                            <span class="small text-muted">This item is not counted in your total.</span>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+                </div>
+                {% endfor %}
+
+            </div>
+        </div>
+
+        <a href="{% url 'home' %}" class="btn btn-primary text-decoration-none mt-2 px-0">
+            <i class="fa fa-arrow-left me-1"></i>Continue shopping
+        </a>
+
+    </div>
+
+    <!-- ================= SUMMARY (stays on screen while the items scroll) ================= -->
+    <div class="col-lg-4 align-self-start sticky-lg-top" style="top: 1rem;">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <h5 class="fw-semibold mb-3">Order summary</h5>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Items (<span id="sumCount">{{ data.count }}</span>)</span>
+                    <span id="sumSubtotal">₹{{ data.subtotal|inr:"-2" }}</span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2 text-success {% if data.savings <= 0 %}d-none{% endif %}" id="sumSavingsRow">
+                    <span>You save</span>
+                    <span id="sumSavings">₹{{ data.savings|inr:"-2" }}</span>
+                </div>
+
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Delivery</span>
+                    <span id="sumDelivery">{% if data.delivery %}₹{{ data.delivery|inr:"-2" }}{% else %}Free{% endif %}</span>
+                </div>
+
+                <div class="small text-muted mb-2 {% if not data.free_delivery_remaining %}d-none{% endif %}" id="freeDeliveryNote">
+                    Add <span id="freeDeliveryRemaining">₹{{ data.free_delivery_remaining|inr:"-2" }}</span> more for free delivery.
+                </div>
+
+                <hr>
+
+                <div class="d-flex justify-content-between fs-5 fw-bold mb-3">
+                    <span>Total</span>
+                    <span id="sumTotal">₹{{ data.total|inr:"-2" }}</span>
+                </div>
+
+                <a href="{% url 'checkout' %}" class="btn btn-primary w-100">
+                    Proceed to Checkout <i class="fa fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% else %}
+
+<div class="card shadow-sm">
+    <div class="card-body text-center p-5">
+        <i class="fa fa-shopping-cart fa-4x text-secondary mb-3"></i>
+        <h5 class="fw-semibold">Your cart is empty</h5>
+        <p class="text-muted">Looks like you have not added anything yet.</p>
+        <a href="{% url 'home' %}" class="btn btn-primary">Start shopping</a>
+    </div>
+</div>
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'cart/js/script.js' %}?v=5"></script>
+{% endblock %}

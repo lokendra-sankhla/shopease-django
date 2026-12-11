@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Audit Log{% endblock %}
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h3 class="fw-bold mb-0"><i class="fa fa-history text-primary me-2"></i>Audit Log</h3>
+    <a href="{% url 'audit_export' %}?{{ query }}" class="btn btn-outline-primary">
+        <i class="fa fa-download me-1"></i>Download CSV
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <p class="text-muted small mb-3">
+            Who did what and when: sign-ins, and every change to users, categories, products, stock,
+            reviews and orders. Entries cannot be edited or deleted. Passwords are never recorded.
+        </p>
+
+        <!-- ================= FILTERS ================= -->
+        <form method="GET" id="filterForm" class="row g-2 align-items-end mb-3">
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <label class="form-label mb-1" for="dateFrom">From</label>
+                <input type="date" id="dateFrom" name="from" class="form-control" value="{{ date_from }}">
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <label class="form-label mb-1" for="dateTo">To</label>
+                <input type="date" id="dateTo" name="to" class="form-control" value="{{ date_to }}">
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <label class="form-label mb-1" for="actionFilter">Action</label>
+                <select id="actionFilter" name="action" class="form-select">
+                    <option value="">All actions</option>
+                    {% for value, label in actions %}
+                    <option value="{{ value }}" {% if value == action %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-6 col-md-3 col-lg-2">
+                <label class="form-label mb-1" for="moduleFilter">Module</label>
+                <select id="moduleFilter" name="module" class="form-select">
+                    <option value="">All modules</option>
+                    {% for value, label in modules %}
+                    <option value="{{ value }}" {% if value == module %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="col-12 col-lg-auto d-flex flex-wrap gap-2">
+                <button type="submit" class="btn btn-primary"><i class="fa fa-filter me-1"></i>Filter</button>
+                <a href="{% url 'audit_list' %}?from=&to=" class="btn btn-outline-secondary">Clear</a>
+                <button type="button" class="btn quick-range {% if active_range == 'today' %}btn-primary{% else %}btn-outline-secondary{% endif %}" data-from="{{ today }}" data-to="{{ today }}">Today</button>
+                <button type="button" class="btn quick-range {% if active_range == 'yesterday' %}btn-primary{% else %}btn-outline-secondary{% endif %}" data-from="{{ yesterday }}" data-to="{{ yesterday }}">Yesterday</button>
+                <button type="button" class="btn quick-range {% if active_range == 'month' %}btn-primary{% else %}btn-outline-secondary{% endif %}" data-from="{{ month_start }}" data-to="{{ today }}">This month</button>
+            </div>
+        </form>
+
+        {% if truncated %}
+        <div class="alert alert-warning py-2 small">
+            {{ total }} entries match. The newest {{ page_limit }} are shown here: narrow the dates to see the rest,
+            or download the CSV.
+        </div>
+        {% endif %}
+
+        <!-- ================= TABLE ================= -->
+        <div class="table-responsive">
+            <table id="auditTable" class="table table-hover align-middle w-100">
+                <thead>
+                    <tr>
+                        <th>S.No.</th>
+                        <th>Date &amp; time</th>
+                        <th>User</th>
+                        <th>Event</th>
+                        <th>Module</th>
+                        <th>Details</th>
+                        <th>IP address</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for entry in entries %}
+                    <tr>
+                        <!-- S.No. (filled by script.js) -->
+                        <td></td>
+
+                        <td data-order="{{ entry.created_at|date:'Y-m-d H:i:s' }}" class="text-nowrap">
+                            {{ entry.created_at|date:"d/m/Y" }}<br>
+                            <span class="small text-muted">{{ entry.created_at|date:"h:i:s A" }}</span>
+                        </td>
+
+                        <td>
+                            <div class="fw-semibold">{{ entry.user_name|default:"-" }}</div>
+                            <div class="small text-muted">
+                                {% if entry.user_email %}{{ entry.user_email }}{% endif %}
+                                {% if entry.user_role %}<span class="badge text-bg-light border">{{ entry.user_role }}</span>{% endif %}
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="badge text-bg-{{ entry.badge }}">{{ entry.get_action_display }}</span>
+                            {% if entry.object_repr %}
+                            <div class="fw-semibold mt-1">{{ entry.object_repr }}</div>
+                            <div class="small text-muted">{{ entry.object_type }}</div>
+                            {% endif %}
+                        </td>
+
+                        <td>{{ entry.module }}</td>
+
+                        <td>
+                            <div>{{ entry.summary }}</div>
+                            {% for line in entry.preview %}
+                            <div class="small text-muted">{{ line }}</div>
+                            {% endfor %}
+                            {% if entry.more %}<div class="small text-muted">+ {{ entry.more }} more</div>{% endif %}
+                        </td>
+
+                        <td class="text-nowrap">{{ entry.ip_address|default:"-" }}</td>
+
+                        <td class="text-end text-nowrap">
+                            <a href="{% url 'audit_detail' entry.enc %}" class="btn btn-sm btn-primary" title="View">
+                                <i class="fa fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'audit/js/script.js' %}?v=1"></script>
+{% endblock %}

@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h3 class="fw-bold mb-0">My Orders</h3>
+
+    <form method="GET" class="d-flex gap-2">
+        <select name="status" class="form-select" onchange="this.form.submit()">
+            <option value="">All statuses</option>
+            {% for value, label in statuses %}
+            <option value="{{ value }}" {% if value == status %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </form>
+</div>
+
+{% if orders %}
+
+<div class="card shadow-sm">
+    <div class="card-body p-2 p-md-3">
+
+        <table id="myOrdersTable" class="table table-hover align-middle w-100 mb-0">
+            <thead>
+                <tr>
+                    <th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for order in orders %}
+                <tr>
+                    <td class="fw-semibold">{{ order.order_number }}</td>
+                    <td data-order="{{ order.created_at|date:'Y-m-d H:i:s' }}">{{ order.created_at|date:"d/m/Y" }}</td>
+                    <td>{{ order.item_count }}</td>
+                    <td data-order="{{ order.total|stringformat:'s' }}">₹{{ order.total|inr:"-2" }}</td>
+                    <td><span class="badge text-bg-{{ order.status_badge }}">{{ order.get_status_display }}</span></td>
+                    <td class="text-end text-nowrap">
+                        <a href="{% url 'order_detail' order.enc %}" class="btn btn-sm btn-primary" title="View">
+                            <i class="fa fa-eye"></i>
+                        </a>
+                        <a href="{% url 'invoice_pdf' order.enc %}" class="btn btn-sm btn-outline-secondary" title="Download bill">
+                            <i class="fa fa-download"></i>
+                        </a>
+                        {% if order.review_json %}
+                        <button type="button" class="btn btn-sm btn-warning review-btn"
+                                title="Write a review"
+                                data-products="{{ order.review_json }}" data-order="{{ order.enc }}" data-back="orders">
+                            <i class="fa fa-star"></i>
+                        </button>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+{% else %}
+<div class="card shadow-sm"><div class="card-body p-5 text-center">
+    <i class="fa fa-shopping-bag fa-3x text-secondary mb-3"></i>
+    <h5 class="fw-semibold">No orders yet</h5>
+    <p class="text-muted">{% if status %}No orders with this status.{% else %}When you place an order it will appear here.{% endif %}</p>
+    <a href="{% url 'product_list' %}" class="btn btn-primary">Start shopping</a>
+</div></div>
+{% endif %}
+
+{% include "orders/_review_modal.html" %}
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'orders/js/review.js' %}?v=1"></script>
+<script>
+$(document).ready(function () {
+
+    const element = $("#myOrdersTable");
+
+    if (!element.length) {
+        return;
+    }
+
+    element.DataTable({
+        responsive: DT_RESPONSIVE,
+
+        // Keep the order sent by the server (newest first)
+        order: [],
+
+        columnDefs: [
+            // View / Bill buttons cannot be sorted or searched
+            { targets: 5, orderable: false, searchable: false },
+
+            // Order and the buttons are always in the row. Date, Items, Total and
+            // Status show on tablets and computers, and on a phone they are inside
+            // the green "+" button.
+            { className: "all", targets: [0, 5] },
+            { className: "min-tablet-p", targets: [1, 2, 3, 4] }
+        ]
+    });
+});
+</script>
+{% endblock %}

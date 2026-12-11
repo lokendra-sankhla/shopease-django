@@ -1,0 +1,10 @@
+{# "Load more" button. Needs: has_more. Optional: query_string (filters to keep). #}
+{# The click is handled by static/load_more.js, which fills the grid named in data-target. #}
+{% if has_more %}
+<div class="text-center mt-4" id="loadMoreBox">
+    <button type="button" class="btn btn-outline-primary px-4 load-more-btn"
+            data-target="{{ target }}" data-query="{{ query_string }}">
+        Load more
+    </button>
+</div>
+{% endif %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Order not found{% endblock %}
+{% block content %}
+<div class="card shadow-sm"><div class="card-body p-5 text-center">
+    <i class="fa fa-search fa-3x text-secondary mb-3"></i>
+    <h5 class="fw-semibold">Order not found</h5>
+    <p class="text-muted">This order does not exist or is not yours.</p>
+    <a href="{% url 'home' %}" class="btn btn-primary">Go to home</a>
+</div></div>
+{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Bulk Import Products{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Bulk Import Products</h3>
+
+    <a href="{% url 'manage_products' %}" class="btn btn-outline-secondary">
+        <i class="fa fa-arrow-left me-1"></i>Products
+    </a>
+</div>
+
+<div class="row g-4">
+
+    <!-- Upload -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <form method="POST" enctype="multipart/form-data">
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="csv_file" class="form-label">CSV file</label>
+                        <input type="file" class="form-control" id="csv_file" name="csv_file" accept=".csv">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="images_zip" class="form-label">Product images (ZIP) <span class="text-muted small">optional</span></label>
+                        <input type="file" class="form-control" id="images_zip" name="images_zip" accept=".zip">
+                        <div class="form-text">A ZIP with all the pictures named in the <b>images</b> column.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="image_files" class="form-label">Or pick image files <span class="text-muted small">optional</span></label>
+                        <input type="file" class="form-control" id="image_files" name="image_files" accept="image/*" multiple>
+                    </div>
+
+                    {% if errors %}
+                    <div class="alert alert-danger small">
+                        <div class="fw-semibold mb-1">Nothing was imported. Please fix these rows:</div>
+                        <ul class="mb-0 ps-3">
+                            {% for error in errors %}
+                            <li>{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                        {% if more_errors %}
+                        <div class="mt-1">...and {{ more_errors }} more.</div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-upload me-1"></i>Import
+                    </button>
+
+                    <a href="{% url 'download_product_template' %}" class="btn btn-outline-secondary">
+                        <i class="fa fa-download me-1"></i>Download template
+                    </a>
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Help -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4 small">
+
+                <h6 class="fw-semibold">How it works</h6>
+
+                <ul class="ps-3">
+                    <li>One row = one variant. Rows with the same <b>name</b> and <b>category_slug</b> become one product with several variants.</li>
+                    <li>The first row of a product gives its price, brand and descriptions. The other rows only need sku, size, color, stock and extra_price.</li>
+                    <li><b>category_slug</b> is the slug of an existing category (see Manage Categories).</li>
+                    <li>A new <b>brand</b> is created automatically.</li>
+                    <li><b>sku</b> must be new and unique. <b>stock</b> is a whole number.</li>
+                    <li>If the product already exists, only the new variants are added to it.</li>
+                    <li>If any row has a problem, nothing is imported.</li>
+                    <li>Maximum 1000 rows and 2 MB per CSV file.</li>
+                </ul>
+
+                <h6 class="fw-semibold mt-3">Importing images</h6>
+
+                <ol class="ps-3">
+                    <li>Put all pictures in one folder and make a ZIP of it (or pick the files directly).</li>
+                    <li>In the <b>images</b> column of the product's <b>first row</b>, write the file names separated by <b>|</b>, for example <code>polo-1.jpg|polo-2.jpg</code>.</li>
+                    <li>The first name is the main picture shown on cards and in the cart.</li>
+                    <li>Upload the CSV and the ZIP together.</li>
+                </ol>
+
+                <ul class="ps-3 mb-0">
+                    <li>File names must be unique (not case sensitive). Folders inside the ZIP are ignored.</li>
+                    <li>Up to 8 pictures per product, 10 MB each, 1500 files per import.</li>
+                    <li>A name in the CSV that is not in the ZIP is reported as an error and nothing is imported.</li>
+                    <li>For a product that already exists, the pictures are added to the ones it has.</li>
+                </ul>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,24 @@
+<!-- Notification bell for the admin (filled in by audit/js/notify.js).
+     Included twice in the top bar: once for computers and once for phones. -->
+<div class="audit-bell {{ bell_class }}">
+    <button type="button" class="audit-bell-btn" data-bs-toggle="dropdown" data-bs-auto-close="outside"
+            aria-expanded="false" aria-label="Notifications" title="Notifications">
+        <i class="fa fa-bell" aria-hidden="true"></i>
+        <span class="audit-bell-count d-none" aria-live="polite">0</span>
+    </button>
+
+    <div class="dropdown-menu dropdown-menu-end audit-bell-menu shadow">
+        <div class="audit-bell-head">
+            <span class="fw-semibold">Notifications</span>
+            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none audit-bell-readall">Mark all as read</button>
+        </div>
+
+        <div class="audit-bell-list">
+            <div class="audit-bell-empty">No notifications yet.</div>
+        </div>
+
+        <a href="{% url 'audit_list' %}" class="audit-bell-foot">
+            <i class="fa fa-history me-1" aria-hidden="true"></i>Open the Audit Log
+        </a>
+    </div>
+</div>

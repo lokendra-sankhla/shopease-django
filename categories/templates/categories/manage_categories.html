@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Manage Categories{% endblock %}
+{% block content %}
+
+<!-- Heading + Add button -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3 class="fw-bold mb-0">Categories</h3>
+
+    <a href="{% url 'add_category' %}" class="btn btn-primary">
+        <i class="fa fa-plus me-1"></i>Add Category
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <!-- Active / Inactive filter -->
+        <div class="row mb-3">
+            <div class="col-12 col-md-4 col-lg-3">
+                <select id="statusFilter" class="form-select">
+                    <option value="">All statuses</option>
+                    <option value="status_active">Active</option>
+                    <option value="status_inactive">Inactive</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table id="categoriesTable" class="table table-hover align-middle w-100">
+
+                <thead>
+                    <tr>
+                        <th>S.No.</th>
+                        <th>Image</th>
+                        <th>Name</th>
+                        <th>Parent</th>
+                        <th class="text-center">Subcategories</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for category in categories %}
+                    <tr>
+
+                        <!-- S.No. (filled by script.js) -->
+                        <td></td>
+
+                        <!-- Image -->
+                        <td>
+                            {% if category.image %}
+                                <img src="{{ category.image.url }}" alt="" width="44" height="44"
+                                     class="rounded object-fit-cover">
+                            {% else %}
+                                <span class="d-inline-flex align-items-center justify-content-center bg-secondary-subtle rounded text-secondary"
+                                      style="width:44px;height:44px;">
+                                    <i class="fa fa-picture-o"></i>
+                                </span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Name -->
+                        <td>
+                            <div class="fw-semibold">{{ category.name }}</div>
+                            <div class="small text-muted">/{{ category.slug }}</div>
+                        </td>
+
+                        <!-- Parent -->
+                        <td>{{ category.parent.name|default:"-" }}</td>
+
+                        <!-- Subcategories -->
+                        <td class="text-center">{{ category.children_count }}</td>
+
+                        <!-- Status: data-order sorts, data-search is used by the filter above -->
+                        <td data-order="{% if category.is_active %}0{% else %}1{% endif %}"
+                            data-search="{% if category.is_active %}status_active{% else %}status_inactive{% endif %}">
+
+                            <div class="form-check form-switch">
+                                <input
+                                    class="form-check-input toggle-switch"
+                                    type="checkbox"
+                                    role="switch"
+                                    data-url="{% url 'toggle_category' category.encrypted_pk %}"
+                                    {% if category.is_active %}checked{% endif %}
+                                >
+                            </div>
+
+                        </td>
+
+                        <!-- Actions -->
+                        <td class="text-end text-nowrap">
+
+                            <a href="{% url 'edit_category' category.encrypted_pk %}"
+                               class="btn btn-sm btn-warning" title="Edit">
+                                <i class="fa fa-pencil"></i>
+                            </a>
+
+                            <button type="button" class="btn btn-sm btn-danger delete-btn"
+                                    data-name="{{ category.name }}" title="Delete">
+                                <i class="fa fa-trash"></i>
+                            </button>
+
+                            <form method="POST"
+                                  action="{% url 'delete_category' category.encrypted_pk %}"
+                                  class="delete-form d-none">
+                                {% csrf_token %}
+                            </form>
+
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'categories/js/script.js' %}?v=3"></script>
+{% endblock %}

@@ -1,0 +1,35 @@
+# Secrets
+.env
+*.key
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Database & dumps (may contain personal data)
+*.sql
+*.sqlite3
+data.json
+data_part_*.json
+backup/
+
+# Generated / uploaded files
+media/
+staticfiles/
+excel/*.xlsx
+*.log
+
+# Archives
+*.zip
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Database dumps
+*.dump

@@ -1,0 +1,171 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Products{% endblock %}
+{% block content %}
+
+<!-- Heading -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <p class="fw-bold mb-0">
+            {{ total_count }} product{{ total_count|pluralize }} found
+            {% if q %}for "{{ q }}"{% endif %}
+        </p>
+    </div>
+
+    <div class="d-flex align-items-center gap-2">
+
+        <!-- Filters button (phones and computers): opens the filter popup -->
+        <button class="btn btn-outline-secondary btn-sm" type="button"
+                data-bs-toggle="modal" data-bs-target="#filterModal">
+            <i class="fa fa-filter"></i> Filters
+            {% if active_filters %}<span class="badge text-bg-primary ms-1">{{ active_filters }}</span>{% endif %}
+        </button>
+
+        <!-- Sort (belongs to the filter form in the popup; changing it reloads the list) -->
+        <select name="sort" id="sortSelect" form="filterForm" class="form-select form-select-sm" style="width:auto;">
+            {% for value, label in sort_options %}
+            <option value="{{ value }}" {% if sort == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+
+    </div>
+</div>
+
+<div class="row g-4">
+    <div class="col-12">
+
+        <div class="row row-cols-2 row-cols-sm-3 row-cols-lg-5 g-3" id="productGrid">
+
+            {% for product in products %}
+                {% include "products/_product_card.html" with cols="col" %}
+            {% empty %}
+                <div class="col-12">
+                    <div class="alert alert-info mb-0">
+                        No products match your search. Try removing some filters.
+                    </div>
+                </div>
+            {% endfor %}
+
+        </div>
+
+        {% include "products/_load_more.html" with target="#productGrid" %}
+
+    </div>
+</div>
+
+
+<!-- ================= FILTER POPUP (full screen on phones, a window on computers) ================= -->
+<div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-fullscreen-sm-down">
+
+        <!-- The form is the modal content, so the middle part can scroll -->
+        <form method="GET" id="filterForm" class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="filterModalTitle"><i class="fa fa-filter me-2"></i>Filters</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <!-- Search -->
+                <div class="mb-3">
+                    <label for="q" class="form-label fw-semibold">Search</label>
+                    <input type="text" class="form-control form-control-sm" id="q" name="q"
+                           value="{{ q }}" placeholder="Name, brand, SKU...">
+                </div>
+
+                <!-- Category -->
+                <div class="mb-3">
+                    <label for="category" class="form-label fw-semibold">Category</label>
+                    <select class="form-select form-select-sm" id="category" name="category">
+                        <option value="">All categories</option>
+                        {% for c in categories %}
+                        <option value="{{ c.slug }}" {% if category_slug == c.slug %}selected{% endif %}>{{ c.path }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Brand -->
+                {% if brands %}
+                <div class="mb-3">
+                    <div class="fw-semibold mb-1">Brand</div>
+
+                    {% for b in brands %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="brand"
+                               value="{{ b.slug }}" id="brand_{{ b.pk }}"
+                               {% if b.slug in selected_brands %}checked{% endif %}>
+                        <label class="form-check-label" for="brand_{{ b.pk }}">{{ b.name }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Price -->
+                <div class="mb-3">
+                    <div class="fw-semibold mb-1">Price (₹)</div>
+
+                    <div class="input-group input-group-sm">
+                        <input type="number" class="form-control" name="min_price" min="0" step="any"
+                               placeholder="Min" value="{{ min_price }}">
+                        <input type="number" class="form-control" name="max_price" min="0" step="any"
+                               placeholder="Max" value="{{ max_price }}">
+                    </div>
+                </div>
+
+                <!-- Rating -->
+                <div class="mb-3">
+                    <div class="fw-semibold mb-1">Customer rating</div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="rating" id="rating_any" value=""
+                               {% if not rating %}checked{% endif %}>
+                        <label class="form-check-label" for="rating_any">Any</label>
+                    </div>
+
+                    {% for n in "4321" %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="rating" id="rating_{{ n }}" value="{{ n }}"
+                               {% if rating == n %}checked{% endif %}>
+                        <label class="form-check-label" for="rating_{{ n }}">
+                            {{ n }} <i class="fa fa-star text-warning"></i> &amp; up
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Availability / offers -->
+                <div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="in_stock" value="1" id="in_stock"
+                               {% if in_stock %}checked{% endif %}>
+                        <label class="form-check-label" for="in_stock">In stock only</label>
+                    </div>
+
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="on_sale" value="1" id="on_sale"
+                               {% if on_sale %}checked{% endif %}>
+                        <label class="form-check-label" for="on_sale">On sale (discounted)</label>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <a href="{% url 'product_list' %}" class="btn btn-outline-secondary btn-sm">Clear all</a>
+
+                <button type="submit" class="btn btn-primary btn-sm">
+                    <i class="fa fa-check me-1"></i>Apply filters
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'products/js/script.js' %}?v=2"></script>
+{% endblock %}

@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}{{ category.name }}{% endblock %}
+{% block content %}
+
+<!-- Breadcrumb -->
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb align-items-center mb-0 px-3 py-2 bg-light rounded-3 small" style="--bs-breadcrumb-divider: '>'; ">
+
+        <li class="breadcrumb-item">
+            <a href="{% url 'home' %}"
+               class="text-decoration-none text-secondary">
+                <i class="fa fa-home me-1"></i>Home
+            </a>
+        </li>
+
+        <li class="breadcrumb-item">
+            <a href="{% url 'category_list' %}"
+               class="text-decoration-none text-secondary">
+                Categories
+            </a>
+        </li>
+
+        {% for parent in breadcrumbs %}
+        <li class="breadcrumb-item">
+            <a href="{% url 'category_detail' parent.slug %}"
+               class="text-decoration-none text-secondary">
+                {{ parent.name }}
+            </a>
+        </li>
+        {% endfor %}
+
+        <li class="breadcrumb-item active" aria-current="page">
+            <span class="badge rounded-pill bg-primary fw-semibold">
+                {{ category.name }}
+            </span>
+        </li>
+
+    </ol>
+</nav>
+
+<!-- Title -->
+<div class="row align-items-center mb-4">
+
+    {% if category.image %}
+    <div class="col-auto mb-3 mb-md-0">
+        <img src="{{ category.image.url }}" alt="{{ category.name }}"
+             class="rounded-3 shadow-sm"
+             style="width: 150px; height: 90px; object-fit: cover;">
+    </div>
+    {% endif %}
+
+    <div class="col">
+        <h3 class="fw-bold mb-1">{{ category.name }}</h3>
+
+        {% if category.description %}
+        <p class="text-muted mb-0">{{ category.description }}</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Subcategories -->
+{% if subcategories %}
+<h5 class="fw-semibold mb-3">Subcategories</h5>
+
+<div class="row g-3 mb-4">
+    {% for sub in subcategories %}
+    <div class="col-6 col-md-4 col-xl-3">
+        <a href="{% url 'category_detail' sub.slug %}" class="card border-0 shadow-sm text-decoration-none h-100">
+            <div class="card-body d-flex align-items-center">
+
+                {% if sub.image %}
+                <img src="{{ sub.image.url }}" alt="{{ sub.name }}"
+                     class="rounded-2 me-3 flex-shrink-0"
+                     style="width: 40px; height: 40px; object-fit: cover;">
+                {% else %}
+                <i class="fa fa-folder-open fa-lg text-primary me-3"></i>
+                {% endif %}
+
+                <span class="fw-semibold text-dark">{{ sub.name }}</span>
+            </div>
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Products -->
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h5 class="fw-semibold mb-0">Products</h5>
+
+       {% if product_count and not category.parent_id %}
+    <a href="{% url 'product_list' %}?category={{ category.slug }}" class="small fw-medium text-decoration-none">
+        View all {{ product_count }} product{{ product_count|pluralize }}
+    </a>
+    {% endif %}
+</div>
+
+<div class="row row-cols-2 row-cols-sm-3 row-cols-lg-5 g-4" id="categoryProductGrid">
+    {% for product in products %}
+        {% include "products/_product_card.html" with cols="col" %}
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-secondary mb-0">No products in this category yet.</div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Load 10 more -->
+{% include "products/_load_more.html" with target="#categoryProductGrid" %}
+
+{% endblock %}

@@ -1,0 +1,35 @@
+<!-- One category in the sidebar (it includes itself for its subcategories) -->
+<li class="nav-item">
+
+    <!-- The whole row is one pill: blue = the page you are on, light blue = its parents -->
+    <div class="cat-row {% if node.is_current %}current{% elif node.in_path %}in-path{% endif %}">
+
+        <a href="{% url 'category_detail' node.slug %}" class="cat-link">{{ node.name }}</a>
+
+        <!-- Number of products in this category and its subcategories -->
+        <span class="cat-count" title="{{ node.product_count }} product{{ node.product_count|pluralize }}">{{ node.product_count }}</span>
+
+        <!-- Expand / collapse (+ / -). Handled in script.js: "-" also moves up to this category -->
+        {% if node.children %}
+        <span class="cat-toggle user-select-none" style="cursor: pointer;"
+              role="button" tabindex="0"
+              data-bs-target="#cat_{{ node.pk }}"
+              aria-expanded="{% if node.in_path %}true{% else %}false{% endif %}"
+              aria-label="Expand {{ node.name }}">
+            <i class="fa {% if node.in_path %}fa-minus{% else %}fa-plus{% endif %}"></i>
+        </span>
+        {% endif %}
+    </div>
+
+    <!-- Subcategories -->
+    {% if node.children %}
+    <div class="collapse category-collapse {% if node.in_path %}show{% endif %}" id="cat_{{ node.pk }}">
+        <ul class="nav flex-column ms-3 mt-1 gap-1">
+            {% for child in node.children %}
+                {% include "category_node.html" with node=child %}
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+</li>

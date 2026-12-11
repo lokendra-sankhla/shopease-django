@@ -1,0 +1,54 @@
+<!-- Review form (opened by the Review buttons, filled in by orders/js/review.js).
+     It posts to the product's review address, which checks that the order was delivered. -->
+<div class="modal fade" id="reviewModal" tabindex="-1" aria-labelledby="reviewModalTitle" aria-hidden="true"
+     data-url-template="{% url 'submit_review' '__slug__' %}">
+    <div class="modal-dialog modal-dialog-centered">
+        <form method="POST" class="modal-content" id="reviewForm" novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="back" value="orders">
+            <input type="hidden" name="order" value="">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="reviewModalTitle"><i class="fa fa-star text-warning me-2"></i>Write a review</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <!-- Only shown when the order has more than one product -->
+                <div class="mb-3 d-none" id="reviewProductRow">
+                    <label for="reviewProduct" class="form-label">Product</label>
+                    <select id="reviewProduct" class="form-select"></select>
+                </div>
+
+                <div class="fw-semibold mb-3" id="reviewProductName"></div>
+
+                <div class="mb-3">
+                    <div class="form-label mb-1">Your rating</div>
+                    {% for n in "54321" %}
+                    <div class="form-check form-check-inline">
+                        <input class="form-check-input border-warning" type="radio" name="rating" id="reviewStar{{ n }}" value="{{ n }}">
+                        <label class="form-check-label" for="reviewStar{{ n }}">{{ n }} <i class="fa fa-star text-warning"></i></label>
+                    </div>
+                    {% endfor %}
+                    <div class="text-danger small mt-1 d-none" id="reviewRatingError">Please choose a rating from 1 to 5.</div>
+                </div>
+
+                <div>
+                    <label for="reviewComment" class="form-label">Comment (optional)</label>
+                    <textarea class="form-control" id="reviewComment" name="comment" rows="3" maxlength="1000"
+                              placeholder="Share your experience"></textarea>
+                    <div class="form-text text-end"><span id="reviewCount">0</span>/1000</div>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary" id="reviewSubmit">
+                    <i class="fa fa-check me-1"></i>Submit review
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

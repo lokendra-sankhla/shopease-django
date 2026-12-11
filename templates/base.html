@@ -1,0 +1,317 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}ShopEase{% endblock %} | ShopEase</title>
+
+    <link rel="icon" type="image/png" href="{% static 'img/favicon.png' %}">
+
+    <!-- Bootstrap -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css">     
+    <!-- DataTables -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
+    <!-- Round green + / red - for the expand button of the tables (must come after the Responsive CSS) -->
+    <link rel="stylesheet" href="{% static 'css/datatable-plus-minus.css' %}">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <!-- Restore the sidebar state before the page paints (no flicker) -->
+    <script>
+        // Computers remember the state; phones always start with the categories closed
+        try { if (window.matchMedia("(min-width: 768px)").matches && localStorage.getItem("sidebarOpen") === "1") document.documentElement.classList.add("sidebar-open"); } catch (e) {}
+    </script>
+
+    <style>
+        /* Fixed layout: top bar, sidebar and footer stay put; only <main> scrolls */
+        html, body { height: 100%; overflow: hidden; }
+        .app-shell { height: 100vh; height: 100dvh; overflow: hidden; }
+        .app-body { min-height: 0; position: relative; }
+        .app-column { min-width: 0; min-height: 0; }
+        .app-main { min-height: 0; overflow-y: auto; }
+
+        /* ---------- Breadcrumbs (product and category pages): smaller on phones ---------- */
+        @media (max-width: 767.98px) {
+            .breadcrumb { font-size: .72rem !important; padding: .4rem .65rem !important; }
+            .breadcrumb-item + .breadcrumb-item { padding-left: .3rem; }
+            .breadcrumb-item + .breadcrumb-item::before { padding-right: .3rem; }
+        }
+
+        /* ---------- Small product cards ---------- */
+        .product-card-sm .product-name { font-size: .85rem; line-height: 1.3; min-height: 2.2em; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        .product-card-sm .product-rating { font-size: .75rem; }
+        .product-card-sm .card-badge { font-size: .65rem; margin: 6px !important; }
+        .product-card-sm .btn-sm { font-size: .78rem; }
+        .card-icon-btn { width: 30px; height: 30px; padding: 0 !important; display: inline-flex; align-items: center; justify-content: center; font-size: 14px; }
+        .lightbox-trigger { cursor: zoom-in; display: block; }
+
+        /* ---------- "View cart" bar after adding an item (phones only, see showCartBar in script.js) ---------- */
+        .cart-bar { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 1040; display: flex; align-items: center; justify-content: center; padding: 0; border-radius: 14px; background: #4f46e5; color: #fff; text-decoration: none; font-size: 15px; box-shadow: 0 8px 24px rgba(79, 70, 229, .35); opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity .2s ease, transform .2s ease, visibility 0s linear .2s; }
+        .cart-bar.show { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+        .cart-bar:hover, .cart-bar:focus { color: #fff; background: #4338ca; }
+        .cart-bar-action { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 14px; font-weight: 600; white-space: nowrap; }
+        /* The count pill: same look as the cart count in the top bar */
+        .cart-bar-count { display: inline-flex; align-items: center; justify-content: center; min-width: 21px; height: 20px; padding: 0 6px; border-radius: 7px; color: #4338ca; background: #e0e7ff; font-size: 11px; font-weight: 700; line-height: 1; }
+        body.has-cart-bar .app-main { padding-bottom: 84px; }
+        @media (min-width: 768px) { .cart-bar { display: none; } body.has-cart-bar .app-main { padding-bottom: 0; } }
+        @media (prefers-reduced-motion: reduce) { .cart-bar { transition: none; } }
+
+        /* ---------- Lightbox ---------- */
+        .lightbox { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; flex-direction: column; padding: 56px 64px 48px; background: rgba(0, 0, 0, .86); }
+        .lightbox.open { display: flex; }
+        .lightbox .lb-img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; background: #fff; }
+        .lightbox .lb-caption { position: absolute; left: 0; right: 0; bottom: 14px; text-align: center; color: #e4e7ec; font-size: 13px; padding: 0 64px; }
+        .lightbox .lb-btn { position: absolute; width: 42px; height: 42px; border: 0; border-radius: 50%; color: #fff; background: rgba(255, 255, 255, .16); font-size: 18px; display: inline-flex; align-items: center; justify-content: center; }
+        .lightbox .lb-btn:hover { background: rgba(255, 255, 255, .3); }
+        .lightbox .lb-close { top: 12px; right: 14px; }
+        .lightbox .lb-prev { left: 12px; top: 50%; transform: translateY(-50%); }
+        .lightbox .lb-next { right: 12px; top: 50%; transform: translateY(-50%); }
+        .lightbox.lb-single .lb-prev, .lightbox.lb-single .lb-next { display: none; }
+        @media (max-width: 575.98px) { .lightbox { padding: 56px 12px 48px; } .lightbox .lb-prev { left: 6px; } .lightbox .lb-next { right: 6px; } }
+
+        /* ---------- Related products slider ---------- */
+        .related-slider { overflow-x: auto; padding-bottom: 6px; }
+        .related-slider .related-group { display: flex; gap: 16px; }
+        .related-slider .slider-item { flex: 0 0 auto; width: 180px; }
+        .related-slider.is-ready { overflow: hidden; }
+        .related-slider.is-ready .related-track { display: flex; width: max-content; animation: relatedScroll var(--slide-time, 60s) linear infinite; }
+        .related-slider.is-ready .related-group { padding-right: 16px; }
+        .related-slider.is-ready:hover .related-track,
+        .related-slider.is-ready:focus-within .related-track,
+        .related-slider.is-ready:active .related-track { animation-play-state: paused; }
+        @keyframes relatedScroll { to { transform: translateX(-50%); } }
+        @media (prefers-reduced-motion: reduce) { .related-slider.is-ready .related-track { animation: none; } .related-slider.is-ready { overflow-x: auto; } }
+        /* Success toast: green background, white text */
+.swal2-popup.swal2-toast.toast-success { background: #16a34a; }
+.toast-success .swal2-title { color: #ffffff; }
+.toast-success .swal2-icon.swal2-success { border-color: #ffffff; color: #ffffff; }
+.toast-success .swal2-icon.swal2-success .swal2-success-ring { border-color: rgba(255,255,255,.35); }
+.toast-success .swal2-icon.swal2-success [class^=swal2-success-line] { background: #ffffff; }
+.toast-success .swal2-icon.swal2-success [class^=swal2-success-circular-line],
+.toast-success .swal2-icon.swal2-success .swal2-success-fix { background: #16a34a; }
+.toast-success .swal2-timer-progress-bar { background: rgba(255,255,255,.7); }
+        /* Red toast: used when something is removed or deleted (and for errors) */
+.swal2-popup.swal2-toast.toast-error { background: #dc2626; }
+.toast-error .swal2-title { color: #ffffff; }
+.toast-error .swal2-icon.swal2-error { border-color: #ffffff; color: #ffffff; }
+.toast-error .swal2-icon.swal2-error [class^=swal2-x-mark-line] { background-color: #ffffff; }
+.toast-error .swal2-timer-progress-bar { background: rgba(255,255,255,.7); }
+    </style>
+
+    {% block extra_css %}
+    {% endblock %}
+</head>
+
+<body class="bg-light">
+
+<!-- ================= PAGE LOADER =================
+     Shown while the page loads, and by showLoader() (filters, cart quantity).
+     It is visible in the HTML itself, so it appears before anything else. -->
+<div id="pageLoader" role="status" aria-live="polite"
+     class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center bg-white"
+     style="z-index: 3000; transition: opacity .25s ease;">
+    <div class="text-center">
+        <div class="spinner-border text-primary" style="width: 3rem; height: 3rem;"></div>
+        <div class="visually-hidden">Loading...</div>
+    </div>
+</div>
+
+<script>
+(function () {
+    var loader = document.getElementById("pageLoader");
+    var timer = null;
+
+    window.showLoader = function () {
+        clearTimeout(timer);
+        loader.classList.remove("d-none");
+        // Let the browser draw it, then fade it in
+        loader.style.opacity = "0";
+        void loader.offsetWidth;
+        loader.style.opacity = "0.85";
+    };
+
+    window.hideLoader = function () {
+        loader.style.opacity = "0";
+        clearTimeout(timer);
+        timer = setTimeout(function () { loader.classList.add("d-none"); }, 250);
+    };
+
+    // The first loader is solid white, then it fades away when the page is ready
+    window.addEventListener("load", window.hideLoader);
+
+    // Back / forward button: the page comes from the browser's memory
+    window.addEventListener("pageshow", function (event) {
+        if (event.persisted) { window.hideLoader(); }
+    });
+
+    // Never stay stuck: hide it after 10 seconds whatever happens
+    setTimeout(window.hideLoader, 10000);
+})();
+</script>
+
+<div class="d-flex flex-column app-shell">
+
+    <!-- ================= TOP BAR (all links and account) ================= -->
+    {% include "topbar.html" %}
+
+    <div class="d-flex flex-grow-1 app-body">
+
+        <!-- ================= SIDEBAR (categories only; not for the admin) ================= -->
+        {% if request.session.role != 'admin' %}
+        {% include "navbar.html" %}
+        {% endif %}
+
+        <!-- ================= MAIN CONTENT ================= -->
+        <div class="d-flex flex-column flex-grow-1 app-column">
+
+        <main class="p-2 p-md-4 flex-grow-1 app-main">
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+        <!-- ================= FOOTER ================= -->
+        <!-- {% block footer %}
+        <footer class="py-3 mt-auto text-center small flex-shrink-0 bg-white border-top">
+            &copy; {% now "Y" %} ShopEase. All rights reserved.
+        </footer>
+        {% endblock %} -->
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Image viewer (lightbox) -->
+<div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Image viewer" aria-hidden="true">
+    <button type="button" class="lb-btn lb-close" data-lb="close" aria-label="Close"><i class="fa fa-times"></i></button>
+    <button type="button" class="lb-btn lb-prev" data-lb="prev" aria-label="Previous image"><i class="fa fa-chevron-left"></i></button>
+    <img class="lb-img" alt="">
+    <button type="button" class="lb-btn lb-next" data-lb="next" aria-label="Next image"><i class="fa fa-chevron-right"></i></button>
+    <div class="lb-caption"></div>
+</div>
+
+<!-- jQuery -->
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/jquery.validation/1.16.0/jquery.validate.min.js"></script>
+<!-- Bootstrap -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Data Tables -->
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+<script src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
+<!-- SweetAlert2 -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- CSRF token for the AJAX requests in script.js -->
+<script>
+    window.CSRF_TOKEN = "{{ csrf_token }}";
+</script>
+
+<!-- Sidebar buttons (the one beside the page on computers, the one in the top bar on phones):
+     they open and close the categories. Computers keep the state in localStorage. -->
+<script>
+(function () {
+    var root = document.documentElement;
+    var buttons = document.querySelectorAll("[data-sidebar-toggle]");
+
+    if (!buttons.length) { return; }
+
+    function sync() {
+        var open = root.classList.contains("sidebar-open") ? "true" : "false";
+
+        buttons.forEach(function (button) { button.setAttribute("aria-expanded", open); });
+    }
+
+    buttons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            var isOpen = root.classList.toggle("sidebar-open");
+
+            if (window.matchMedia("(min-width: 768px)").matches) {
+                try { localStorage.setItem("sidebarOpen", isOpen ? "1" : "0"); } catch (e) {}
+            }
+
+            sync();
+        });
+    });
+
+    sync();
+})();
+</script>
+
+<!-- Shared JavaScript (logout, delete confirmation, active/inactive switch, toast) -->
+<script src="{% static 'script.js' %}?v=18"></script>
+{% if request.session.user_id %}
+<!-- Auto logout: sends the page to the login screen when the idle timeout is over (no refresh needed) -->
+<script src="{% static 'session_watch.js' %}?v=1"
+        data-status-url="{% url 'session_status' %}"
+        data-login-url="{% url 'login' %}"></script>
+{% endif %}
+{% if request.session.role == 'admin' %}
+<!-- Admin notifications: bell in the top bar and pop-ups for new audit events -->
+<script src="{% static 'audit/js/notify.js' %}?v=1"></script>
+{% endif %}
+
+{% if not cookie_consent %}
+<!-- ================= COOKIE BANNER (shown until the visitor chooses) ================= -->
+<div id="cookieBanner" class="position-fixed bottom-0 start-0 end-0 bg-white border-top"
+     style="z-index: 2000; box-shadow: 0 -4px 16px rgb(16 24 40 / 15%); padding-bottom: env(safe-area-inset-bottom, 0px);"
+     role="dialog" aria-label="Cookie consent">
+    <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2 gap-md-4 px-3 px-md-4 py-3">
+        <div class="small text-muted">
+            <span class="fw-semibold text-body me-1"><i class="fa fa-info-circle text-primary me-1"></i>Cookies</span>
+            We always use the cookies needed to keep you logged in and to run your cart.
+            With your permission we also use a cookie that remembers the last page you were on,
+            so you can continue from it the next time you log in (kept for 24 hours).
+        </div>
+        <div class="d-flex justify-content-end gap-2 flex-shrink-0">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-cookie-choice="no">Decline</button>
+            <button type="button" class="btn btn-primary btn-sm" data-cookie-choice="yes">Accept</button>
+        </div>
+    </div>
+</div>
+<script>
+document.querySelectorAll("[data-cookie-choice]").forEach(function (button) {
+    button.addEventListener("click", function () {
+        // Remember the choice for a year; the server reads it on every request
+        document.cookie = "cookie_consent=" + button.dataset.cookieChoice +
+            "; max-age=31536000; path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+        document.getElementById("cookieBanner").remove();
+    });
+});
+</script>
+{% endif %}
+<script src="{% static 'load_more.js' %}"></script>
+<script src="{% static 'autocomplete.js' %}"></script>
+<script src="{% static 'password_toggle.js' %}?v=1"></script>
+<script src="{% static 'password_strength.js' %}?v=2"></script>
+
+<!-- Django Toast Messages -->
+{% if messages %}
+{% for message in messages %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    showToast(
+        "{% if message.tags == 'error' or 'delete' in message.tags %}error{% elif message.tags == 'warning' %}warning{% elif message.tags == 'info' %}info{% else %}success{% endif %}",
+        "{{ message|escapejs }}"
+    );
+});
+</script>
+{% endfor %}
+{% endif %}
+
+<!-- Page-specific JavaScript -->
+{% block extra_js %}
+{% endblock %}
+
+</body>
+</html>

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% load data_source %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<section class="bg-primary text-white d-flex align-items-center" style="min-height: 50vh;">
+    <div class="container text-center py-5">
+
+        <h1 class="display-5 fw-bold mb-3">Find what you need, delivered to your door</h1>
+        <p class="lead mb-4 mx-auto opacity-75" style="max-width: 560px;">
+            Search thousands of products and check out in a few clicks.
+        </p>
+
+        <form action="{% url 'product_list' %}" method="GET" role="search"
+              id="homeSearchForm" class="mx-auto position-relative" style="max-width: 640px;" novalidate>
+            <div class="input-group input-group-lg bg-white rounded-pill overflow-hidden shadow">
+                <input type="search" name="q" class="form-control border-0 shadow-none ps-4"
+                       placeholder="Search products..." aria-label="Search products"
+                       autofocus autocomplete="off"
+                       data-autocomplete="{% suggest_url %}"
+                       data-autocomplete-fallback="{% url 'search_suggest' %}">
+                <button class="btn btn-warning border-0 fw-semibold px-4" type="submit">
+                    <i class="fa fa-search me-2"></i>Search
+                </button>
+            </div>
+            <div id="homeSearchError" class="text-warning small mt-2 d-none" role="alert">
+                <i class="fa fa-exclamation-circle me-1"></i>Please type something to search.
+            </div>
+        </form>
+
+        <div class="d-flex flex-wrap justify-content-center gap-4 mt-4 small opacity-75">
+            <span>Free shipping on orders over ₹500</span>
+            <!-- <span>Easy returns</span> -->
+            <span>Secure payments</span>
+        </div>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // An empty search stays on the home page and asks for a search word
+    (function () {
+        var form = document.getElementById("homeSearchForm");
+        var input = form.querySelector("input[name='q']");
+        var error = document.getElementById("homeSearchError");
+
+        form.addEventListener("submit", function (event) {
+            if (input.value.trim() === "") {
+                event.preventDefault();
+                input.value = "";
+                error.classList.remove("d-none");
+                input.focus();
+            }
+        });
+
+        input.addEventListener("input", function () {
+            error.classList.add("d-none");
+        });
+    })();
+</script>
+{% endblock %}
+
+{% block footer %}{% endblock %}

@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h3 class="fw-bold mb-0">Dashboard</h3>
+</div>
+
+<!-- ================= SALES CHART ================= -->
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+            <div>
+                <h5 class="fw-bold mb-1">Sales</h5>
+                <div class="text-muted small">
+                    <span id="salesRangeText">Last {{ default_range }} days</span>:
+                    <span class="fw-semibold text-body" id="salesTotal"></span>
+                    from <span id="salesOrders"></span> orders (cancelled orders not counted)
+                </div>
+            </div>
+
+            <div class="btn-group" role="group" aria-label="Sales period">
+                {% for days in ranges %}
+                <button type="button"
+                        class="btn btn-sm range-btn {% if days == default_range %}btn-primary{% else %}btn-outline-primary{% endif %}"
+                        data-days="{{ days }}">{{ days }} days</button>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div style="position: relative; height: 300px;">
+            <canvas id="salesChart" aria-label="Sales per day" role="img"></canvas>
+        </div>
+
+    </div>
+</div>
+
+<!-- ================= TODAY'S ORDERS ================= -->
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h5 class="fw-bold mb-0">Today's orders</h5>
+            <a href="{% url 'admin_orders' %}" class="btn btn-sm btn-outline-secondary">All orders</a>
+        </div>
+
+        <div class="table-responsive">
+            <table id="todayOrdersTable" class="table table-hover align-middle w-100">
+                <thead>
+                    <tr>
+                        <th>S.No.</th>
+                        <th>Order</th>
+                        <th>Time</th>
+                        <th>Customer</th>
+                        <th>Items</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                    <tr>
+                        <td></td>
+                        <td class="fw-semibold">{{ order.order_number }}</td>
+                        <td data-order="{{ order.created_at|date:'U' }}">{{ order.created_at|date:"h:i A" }}</td>
+                        <td>
+                            {{ order.customer_name }}
+                            {% if order.user.is_guest %}<span class="badge text-bg-light border">Guest</span>{% endif %}
+                        </td>
+                        <td>{{ order.item_count }}</td>
+                        <td>₹{{ order.total|inr:"-2" }}</td>
+                        <td><span class="badge text-bg-{{ order.status_badge }}">{{ order.get_status_display }}</span></td>
+                        <td class="text-end text-nowrap">
+                            <a href="{% url 'admin_order_detail' order.enc %}" class="btn btn-sm btn-primary" title="View">
+                                <i class="fa fa-eye"></i>
+                            </a>
+                            <a href="{% url 'invoice_pdf' order.enc %}" class="btn btn-sm btn-outline-secondary" title="Download invoice">
+                                <i class="fa fa-download"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+
+{# The first 15 days come with the page; the other ranges are loaded when a button is clicked #}
+{{ sales|json_script:"salesData" }}
+
+{% endblock %}
+
+{% block extra_js %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+    window.SALES_URL = "{% url 'dashboard_sales' %}";
+</script>
+<script src="{% static 'dashboard.js' %}?v=1"></script>
+{% endblock %}

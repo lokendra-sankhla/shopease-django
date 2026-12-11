@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Manage Products{% endblock %}
+{% block content %}
+
+<!-- Heading + buttons -->
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h3 class="fw-bold mb-0">Products</h3>
+
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{% url 'low_stock' %}" class="btn btn-outline-warning">
+            <i class="fa fa-exclamation-triangle me-1"></i>Low Stock
+        </a>
+
+        <a href="{% url 'bulk_import_products' %}" class="btn btn-outline-secondary">
+            <i class="fa fa-upload me-1"></i>Bulk Import
+        </a>
+
+        <a href="{% url 'add_product' %}" class="btn btn-primary">
+            <i class="fa fa-plus me-1"></i>Add Product
+        </a>
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <!-- Active / Inactive filter -->
+        <div class="row mb-3">
+            <div class="col-12 col-md-4 col-lg-3">
+                <select id="statusFilter" class="form-select">
+                    <option value="">All statuses</option>
+                    <option value="status_active">Active</option>
+                    <option value="status_inactive">Inactive</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table id="productsTable" class="table table-hover align-middle w-100">
+
+                <thead>
+                    <tr>
+                        <th>S.No.</th>
+                        <th>Image</th>
+                        <th>Product</th>
+                        <th>Category</th>
+                        <th>Brand</th>
+                        <th>Price</th>
+                        <th>Stock</th>
+                        <th>Rating</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for product in products %}
+                    <tr>
+
+                        <!-- S.No. (filled by script.js) -->
+                        <td></td>
+
+                        <!-- Image -->
+                        <td>
+                            {% with image=product.main_image %}
+                                {% if image %}
+                                    <button type="button" class="lightbox-trigger p-0 border-0 bg-transparent"
+                                            data-lightbox-src="{{ image.image.url }}"
+                                            data-lightbox-title="{{ product.name }}"
+                                            data-lightbox-gallery="{% for img in product.images.all %}{{ img.image.url }}{% if not forloop.last %}|{% endif %}{% endfor %}"
+                                            title="Click to enlarge">
+                                        <img src="{{ image.image.url }}" alt="{{ product.name }}" width="44" height="44"
+                                             class="rounded object-fit-cover">
+                                    </button>
+                                {% else %}
+                                    <span class="d-inline-flex align-items-center justify-content-center bg-secondary-subtle rounded text-secondary"
+                                          style="width:44px;height:44px;">
+                                        <i class="fa fa-picture-o"></i>
+                                    </span>
+                                {% endif %}
+                            {% endwith %}
+                        </td>
+
+                        <!-- Name -->
+                        <td>
+                            <div class="fw-semibold">{{ product.name }}</div>
+                            <div class="small text-muted">
+                                {% if product.model_3d %}<span class="badge text-bg-dark"><i class="fa fa-cube me-1"></i>3D</span>{% endif %}
+                                {% if product.is_featured %}<span class="badge text-bg-info ms-1">Featured</span>{% endif %}
+                            </div>
+                        </td>
+
+                        <td>{{ product.category.name }}</td>
+                        <td>{{ product.brand.name|default:"-" }}</td>
+
+                        <!-- Price -->
+                        <td data-order="{{ product.selling_price|stringformat:'s' }}">
+                            <div class="fw-semibold">₹{{ product.selling_price|inr:"-2" }}</div>
+                            {% if product.discount_percent %}
+                            <div class="small text-muted">
+                                <span class="text-decoration-line-through">₹{{ product.price|inr:"-2" }}</span>
+                                ({{ product.discount_percent }}% off)
+                            </div>
+                            {% endif %}
+                        </td>
+
+                        <!-- Stock -->
+                        <td data-order="{{ product.total_stock }}">
+                            {% if product.stock_status == 'out' %}
+                                <span class="badge text-bg-danger">Out of stock</span>
+                            {% elif product.stock_status == 'low' %}
+                                <span class="badge text-bg-warning">{{ product.total_stock }} (low)</span>
+                            {% else %}
+                                {{ product.total_stock }}
+                            {% endif %}
+                        </td>
+
+                        <!-- Rating -->
+                        <td data-order="{{ product.avg_rating|stringformat:'s' }}">
+                            {% if product.review_count %}
+                                {{ product.avg_rating|floatformat:1 }} <i class="fa fa-star text-warning"></i>
+                                <span class="small text-muted">({{ product.review_count }})</span>
+                            {% else %}
+                                <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+
+                        <!-- Status: data-order sorts, data-search is used by the filter above -->
+                        <td data-order="{% if product.is_active %}0{% else %}1{% endif %}"
+                            data-search="{% if product.is_active %}status_active{% else %}status_inactive{% endif %}">
+
+                            <div class="form-check form-switch">
+                                <input
+                                    class="form-check-input toggle-switch"
+                                    type="checkbox"
+                                    role="switch"
+                                    data-url="{% url 'toggle_product' product.encrypted_pk %}"
+                                    {% if product.is_active %}checked{% endif %}
+                                >
+                            </div>
+
+                        </td>
+
+                        <!-- Actions -->
+                        <td class="text-end text-nowrap">
+
+                            <a href="{% url 'product_detail' product.slug %}"
+                               class="btn btn-sm btn-info" title="View in shop">
+                                <i class="fa fa-eye"></i>
+                            </a>
+
+                            <a href="{% url 'edit_product' product.encrypted_pk %}"
+                               class="btn btn-sm btn-warning" title="Edit">
+                                <i class="fa fa-pencil"></i>
+                            </a>
+
+                            <button type="button" class="btn btn-sm btn-danger delete-btn"
+                                    data-name="{{ product.name }}" title="Delete">
+                                <i class="fa fa-trash"></i>
+                            </button>
+
+                            <form method="POST"
+                                  action="{% url 'delete_product' product.encrypted_pk %}"
+                                  class="delete-form d-none">
+                                {% csrf_token %}
+                            </form>
+
+                        </td>
+
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'products/js/script.js' %}?v=5"></script>
+{% endblock %}

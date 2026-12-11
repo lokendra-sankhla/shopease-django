@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}Edit profile{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center g-4">
+    <div class="{% if is_guest %}col-lg-6 col-xl-5{% else %}col-lg-12 col-xl-10{% endif %}">
+
+        {% if is_guest %}
+        <!-- ================= GUEST: CREATE A PASSWORD ================= -->
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+
+                <h4 class="fw-bold mb-1"><i class="fa fa-lock text-primary me-2"></i>Create your password</h4>
+                <p class="text-muted small mb-4">
+                    Set a password to turn this guest account into a normal account.
+                    Your orders stay with it, and you can log in with your email next time.
+                </p>
+
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Full name</label>
+                        <input type="text" class="form-control" id="name" name="name" maxlength="100" value="{{ name }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" value="{{ email }}" disabled>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Mobile number <span class="text-muted small">(optional)</span></label>
+                        <input type="tel" class="form-control" id="phone" name="phone" maxlength="10" inputmode="numeric" pattern="[0-9]*"
+                               placeholder="10-digit mobile number" value="{{ phone }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="new_password" class="form-label">Password</label>
+                        <input type="password" class="form-control" id="new_password" name="new_password" autocomplete="new-password" data-strong-password>
+                        <div class="form-text">
+                            At least 8 characters with an uppercase letter, a lowercase letter,
+                            a number and a special character.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label">Confirm password</label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" autocomplete="new-password" data-match="#new_password">
+                    </div>
+
+                    {% if password_error %}
+                    <div class="alert alert-danger py-2 small">{{ password_error }}</div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fa fa-check me-1"></i>Create password
+                    </button>
+                </form>
+
+            </div>
+        </div>
+
+        {% else %}
+
+        <div class="row g-4">
+
+        <!-- ================= DETAILS ================= -->
+        <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+
+                <h4 class="fw-bold mb-1"><i class="fa fa-user-circle-o text-primary me-2"></i>Edit profile</h4>
+                <p class="text-muted small mb-4">Your details are used to fill in the checkout form.</p>
+
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="details">
+
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Full name</label>
+                        <input type="text" class="form-control" id="name" name="name" maxlength="100" value="{{ name }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="email" value="{{ email }}" disabled readonly>
+                        <div class="form-text">Your email cannot be changed.</div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="phone" class="form-label">Mobile number</label>
+                        <input type="tel" class="form-control" id="phone" name="phone" maxlength="10" inputmode="numeric" pattern="[0-9]*"
+                               placeholder="10-digit mobile number" value="{{ phone }}">
+                    </div>
+
+                    {% if details_error %}
+                    <div class="alert alert-danger py-2 small">{{ details_error }}</div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fa fa-check me-1"></i>Save changes
+                    </button>
+                </form>
+
+            </div>
+        </div>
+
+        </div>
+
+        <!-- ================= PASSWORD ================= -->
+        <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body p-4">
+
+                <h5 class="fw-bold mb-3"><i class="fa fa-lock text-primary me-2"></i>Change password</h5>
+
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="password">
+
+                    <div class="mb-3">
+                        <label for="current_password" class="form-label">Current password</label>
+                        <input type="password" class="form-control" id="current_password" name="current_password" autocomplete="current-password">
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="new_password" class="form-label">New password</label>
+                        <input type="password" class="form-control" id="new_password" name="new_password" autocomplete="new-password" data-strong-password>
+                        <div class="form-text">
+                            At least 8 characters with an uppercase letter, a lowercase letter,
+                            a number and a special character.
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="confirm_password" class="form-label">Confirm new password</label>
+                        <input type="password" class="form-control" id="confirm_password" name="confirm_password" autocomplete="new-password" data-match="#new_password">
+                    </div>
+
+                    {% if password_error %}
+                    <div class="alert alert-danger py-2 small">{{ password_error }}</div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-outline-primary w-100">
+                        <i class="fa fa-key me-1"></i>Change password
+                    </button>
+                </form>
+
+            </div>
+        </div>
+        </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+{% endblock %}

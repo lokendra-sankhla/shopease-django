@@ -1,0 +1,84 @@
+<div class="row g-4">
+
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                {% for item in order.items.all %}
+                <div class="d-flex justify-content-between gap-3 p-3 {% if not forloop.last %}border-bottom{% endif %}">
+
+                    <!-- Image (click = larger image in the lightbox) -->
+                    <div class="flex-shrink-0">
+                        {% with image=item.image %}
+                        {% if image %}
+                            <button type="button" class="lightbox-trigger p-0 border-0 bg-transparent"
+                                    data-lightbox-src="{{ image.image.url }}"
+                                    data-lightbox-title="{{ item.product_name }}"
+                                    aria-label="View a larger image of {{ item.product_name }}">
+                                <img src="{{ image.image.url }}" alt="" width="72" height="72"
+                                     class="rounded border object-fit-cover" loading="lazy">
+                            </button>
+                        {% else %}
+                            <span class="d-flex align-items-center justify-content-center bg-secondary-subtle rounded text-secondary"
+                                  style="width:72px;height:72px;">
+                                <i class="fa fa-picture-o fa-lg"></i>
+                            </span>
+                        {% endif %}
+                        {% endwith %}
+                    </div>
+
+                    <div class="flex-grow-1" style="min-width: 0;">
+                        <div class="fw-semibold">{{ item.product_name }}</div>
+                        <div class="small text-muted">
+                            {% if item.option_label %}{{ item.option_label }} &middot; {% endif %}SKU {{ item.sku }}
+                        </div>
+                        <div class="small">₹{{ item.unit_price|inr:"-2" }} &times; {{ item.quantity }}</div>
+                        {% if can_review and item.review_slug %}
+                        <button type="button" class="btn btn-sm btn-outline-warning mt-1 review-btn"
+                                data-products="{{ item.review_json }}" data-order="{{ enc }}" data-back="order">
+                            <i class="fa fa-star me-1"></i>Write a review
+                        </button>
+                        {% elif can_review and item.my_review %}
+                        <div class="small text-success mt-1"><i class="fa fa-check me-1"></i>You reviewed this ({{ item.my_review.rating }}/5)</div>
+                        {% endif %}
+                    </div>
+                    <div class="fw-semibold text-nowrap">₹{{ item.line_total|inr:"-2" }}</div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-body p-4">
+                <h6 class="fw-semibold mb-3">Summary</h6>
+                <div class="d-flex justify-content-between mb-1"><span>Subtotal</span><span>₹{{ order.subtotal|inr:"-2" }}</span></div>
+                {% if order.savings > 0 %}
+                <div class="d-flex justify-content-between mb-1 text-success"><span>You saved</span><span>₹{{ order.savings|inr:"-2" }}</span></div>
+                {% endif %}
+                <div class="d-flex justify-content-between mb-1">
+                    <span>Delivery</span>
+                    <span>{% if order.delivery_fee %}₹{{ order.delivery_fee|inr:"-2" }}{% else %}Free{% endif %}</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between fs-5 fw-bold"><span>Total</span><span>₹{{ order.total|inr:"-2" }}</span></div>
+                <div class="small text-muted mt-2">
+                    {{ order.get_payment_method_display }} &middot; Payment {{ order.get_payment_status_display|lower }}
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h6 class="fw-semibold mb-3">Delivery address</h6>
+                <div>{{ order.customer_name }}</div>
+                <div class="small text-muted">
+                    {{ order.address }}<br>{{ order.city }}, {{ order.state }} - {{ order.pincode }}<br>
+                    {% if order.phone %}Phone: {{ order.phone }}<br>{% endif %}{{ order.email }}
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Order placed{% endblock %}
+{% block content %}
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-4 p-md-5 text-center">
+        <i class="fa fa-check-circle fa-4x text-success mb-3"></i>
+        <h3 class="fw-bold">
+            {% if order.payment_method == "stripe" and order.payment_status == "paid" %}Thank you! Payment received.
+            {% else %}Thank you! Your order is placed.{% endif %}
+        </h3>
+        <p class="text-muted mb-1">Order number</p>
+        <p class="fs-4 fw-bold mb-3">{{ order.order_number }}</p>
+        <p class="text-muted">
+            We will deliver to {{ order.customer_name }}, {{ order.city }}.
+            {% if order.payment_method == "stripe" %}
+                {% if order.payment_status == "paid" %}
+                    We have received ₹{{ order.total|inr:"-2" }} online.
+                {% elif order.needs_online_payment %}
+                    Payment of ₹{{ order.total|inr:"-2" }} is still pending.
+                {% endif %}
+            {% else %}
+                Keep ₹{{ order.total|inr:"-2" }} ready for Cash on Delivery.
+            {% endif %}
+        </p>
+
+        <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a href="{% url 'order_detail' enc %}" class="btn btn-primary">
+                <i class="fa fa-file-text-o me-1"></i>View order
+            </a>
+            <a href="{% url 'invoice_pdf' enc %}" class="btn btn-outline-secondary">
+                <i class="fa fa-download me-1"></i>Download bill
+            </a>
+            <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">Continue shopping</a>
+        </div>
+
+        {% if request.session.is_guest %}
+        <div class="alert alert-info text-start mt-4 mb-0 py-2 small">
+            <i class="fa fa-key me-1"></i>
+            Want to see your orders any time? <a href="{% url 'edit_profile' %}" class="alert-link">Create a password</a>
+            and this becomes a normal account.
+        </div>
+        <p class="small text-muted mt-3 mb-0">
+            Save the order number above. To check this order later, use
+            <a href="{% url 'guest_lookup' %}">Track an order</a> with your email.
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 col-xl-4">
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <h4 class="fw-bold mb-1">Welcome back</h4>
+                <p class="text-muted small mb-4">
+                    Login to checkout your {{ data.count }} item{{ data.count|pluralize }}
+                    (₹{{ data.total|inr:"-2" }}).
+                </p>
+
+                <!-- Posts to the normal login page, then goes on to checkout -->
+                <form method="POST" action="{% url 'login' %}" id="loginForm" novalidate>
+                    {% csrf_token %}
+
+                    <!-- Page to open after login -->
+                    <input type="hidden" name="next" value="{{ next_url }}">
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+
+                        <input
+                            type="email"
+                            class="form-control"
+                            id="email"
+                            name="email"
+                            placeholder="you@example.com"
+                            autofocus
+                        >
+                    </div>
+
+                    <!-- Password -->
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Password</label>
+
+                        <input
+                            type="password"
+                            class="form-control"
+                            id="password"
+                            name="password"
+                            placeholder="Your password"
+                        >
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fa fa-sign-in me-1"></i>Login
+                    </button>
+                </form>
+
+                <hr class="my-4">
+
+                <p class="text-center small mb-2">
+                    New here?
+                    <a href="{% url 'register' %}?next={{ next_url|urlencode }}" class="fw-semibold text-decoration-none">Create an account</a>
+                </p>
+
+                <a href="{% url 'guest' %}?next={{ next_url|urlencode }}" class="btn btn-outline-secondary btn-sm w-100">
+                    <i class="fa fa-user me-1"></i>Continue as guest
+                </a>
+
+            </div>
+        </div>
+
+        <a href="{% url 'cart_view' %}" class="btn btn-link text-decoration-none mt-2 px-0">
+            <i class="fa fa-arrow-left me-1"></i>Back to cart
+        </a>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'accounts/js/script.js' %}"></script>
+{% endblock %}

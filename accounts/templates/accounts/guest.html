@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Continue as Guest{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6 col-xl-4">
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <h4 class="fw-bold mb-1">Continue as guest</h4>
+                <p class="text-muted small mb-4">Just enter your email. No password needed.</p>
+
+                <form method="POST" id="guestForm" novalidate>
+                    {% csrf_token %}
+
+                    <!-- Page to open after continuing -->
+                    <input type="hidden" name="next" value="{{ next|default:'' }}">
+
+                    <!-- Email -->
+                    <div class="mb-3">
+                        <label for="email" class="form-label">Email</label>
+
+                        <input
+                            type="email"
+                            class="form-control"
+                            id="email"
+                            name="email"
+                            placeholder="you@example.com"
+                            value="{{ email|default:'' }}"
+                            autofocus
+                        >
+                    </div>
+
+                    <!-- Error -->
+                    {% if error %}
+                    <div class="alert alert-danger py-2 small">
+                        {{ error }}
+                    </div>
+                    {% endif %}
+
+                    <button type="submit" class="btn btn-dark w-100">
+                        Continue <i class="fa fa-arrow-right ms-1"></i>
+                    </button>
+                </form>
+
+                <hr class="my-4">
+
+                <p class="text-center small mb-0">
+                    <a href="{% url 'login' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="text-decoration-none">Login</a>
+                    &nbsp;|&nbsp;
+                    <a href="{% url 'register' %}{% if next %}?next={{ next|urlencode }}{% endif %}" class="text-decoration-none">Register</a>
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'accounts/js/script.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Low Stock{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h3 class="fw-bold mb-0">Low Stock</h3>
+        <p class="text-muted small mb-0">Variants with {{ limit }} or less in stock.</p>
+    </div>
+
+    <a href="{% url 'manage_products' %}" class="btn btn-outline-secondary">
+        <i class="fa fa-arrow-left me-1"></i>Products
+    </a>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table id="lowStockTable" class="table table-hover align-middle w-100">
+
+                <thead>
+                    <tr>
+                        <th>S.No.</th>
+                        <th>Product</th>
+                        <th>Variant</th>
+                        <th>SKU</th>
+                        <th>Stock</th>
+                        <th class="text-end">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for variant in variants %}
+                    <tr>
+                        <td></td>
+                        <td class="fw-semibold">{{ variant.product.name }}</td>
+                        <td>{{ variant.label }}</td>
+                        <td>{{ variant.sku }}</td>
+                        <td data-order="{{ variant.stock }}">
+                            {% if variant.stock == 0 %}
+                                <span class="badge text-bg-danger">Out of stock</span>
+                            {% else %}
+                                <span class="badge text-bg-warning">{{ variant.stock }} left</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <a href="{% url 'edit_product' variant.product_encrypted_pk %}"
+                               class="btn btn-sm btn-warning" title="Update stock">
+                                <i class="fa fa-pencil"></i> Update stock
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'products/js/script.js' %}?v=5"></script>
+{% endblock %}

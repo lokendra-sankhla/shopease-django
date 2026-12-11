@@ -1,0 +1,103 @@
+/* =====================================================================
+   DataTables Responsive - round  +  /  -  expand / collapse icons
+   ---------------------------------------------------------------------
+   Replaces the default arrows (► ▼) with a round GREEN "+" (row is
+   collapsed, click to expand) and a round RED "-" (row is expanded,
+   click to collapse).
+
+   USE IT
+     1. Copy this file into your project's static folder.
+     2. Load it AFTER the Responsive CSS (order matters - same selectors,
+        the later file wins):
+
+          <link rel="stylesheet"
+                href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
+          <link rel="stylesheet" href="{% static 'css/datatable-plus-minus.css' %}">
+
+     3. No JavaScript change. Keep your existing config, e.g.
+          responsive: { details: { type: "inline", target: 0 } }
+
+   CHANGE THE LOOK  -  edit the 4 variables below (or override them on a
+   single table:  #auditTable { --dt-pm-size: 1.5rem; } ).
+
+   Tested selectors come from DataTables 1.13.8 + Responsive 2.5.0
+   (Bootstrap 5 integration). The icons are drawn with CSS gradients, not
+   font characters, so they look the same on every browser and OS.
+   ===================================================================== */
+
+:root {
+    --dt-pm-size: 1.25rem;        /* diameter of the circle            */
+    --dt-pm-open: #0d6efd;        /* "+" circle colour (Bootstrap green) */
+    --dt-pm-close: #dc3545;       /* "-" circle colour (Bootstrap red)   */
+    --dt-pm-sign: #ffffff;        /* colour of the + and - strokes       */
+}
+
+/* ---- shared circle: collapsed (+), expanded (-), either arrow direction ---- */
+table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control:before,
+table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control:before,
+table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control.arrow-right::before,
+table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control.arrow-right::before,
+table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td.dtr-control:before,
+table.dataTable.dtr-inline.collapsed > tbody > tr.parent > th.dtr-control:before,
+table.dataTable.dtr-column > tbody > tr > td.dtr-control:before,
+table.dataTable.dtr-column > tbody > tr > th.dtr-control:before,
+table.dataTable.dtr-column > tbody > tr > td.control:before,
+table.dataTable.dtr-column > tbody > tr > th.control:before,
+table.dataTable.dtr-column > tbody > tr > td.dtr-control.arrow-right::before,
+table.dataTable.dtr-column > tbody > tr > th.dtr-control.arrow-right::before,
+table.dataTable.dtr-column > tbody > tr > td.control.arrow-right::before,
+table.dataTable.dtr-column > tbody > tr > th.control.arrow-right::before,
+table.dataTable.dtr-column > tbody > tr.parent td.dtr-control:before,
+table.dataTable.dtr-column > tbody > tr.parent th.dtr-control:before,
+table.dataTable.dtr-column > tbody > tr.parent td.control:before,
+table.dataTable.dtr-column > tbody > tr.parent th.control:before {
+    content: "";                              /* removes the ► / ▼ character */
+    display: inline-block;
+    box-sizing: border-box;
+    width: var(--dt-pm-size);
+    height: var(--dt-pm-size);
+    margin-right: 0.5em;
+    vertical-align: middle;
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+    transition: background-color 0.15s ease, transform 0.15s ease;
+
+    /* "+"  = one horizontal and one vertical stroke on the coloured circle */
+    background:
+        linear-gradient(var(--dt-pm-sign), var(--dt-pm-sign)) center / 55% 2px no-repeat,
+        linear-gradient(var(--dt-pm-sign), var(--dt-pm-sign)) center / 2px 55% no-repeat,
+        var(--dt-pm-open);
+}
+
+/* ---- expanded row: red circle with "-" (horizontal stroke only) ---- */
+table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td.dtr-control:before,
+table.dataTable.dtr-inline.collapsed > tbody > tr.parent > th.dtr-control:before,
+table.dataTable.dtr-column > tbody > tr.parent td.dtr-control:before,
+table.dataTable.dtr-column > tbody > tr.parent th.dtr-control:before,
+table.dataTable.dtr-column > tbody > tr.parent td.control:before,
+table.dataTable.dtr-column > tbody > tr.parent th.control:before {
+    background:
+        linear-gradient(var(--dt-pm-sign), var(--dt-pm-sign)) center / 55% 2px no-repeat,
+        var(--dt-pm-close);
+}
+
+/* ---- hover: the circle grows slightly so users see it is clickable ---- */
+table.dataTable tbody td.dtr-control:hover:before,
+table.dataTable tbody th.dtr-control:hover:before,
+table.dataTable tbody td.control:hover:before,
+table.dataTable tbody th.control:hover:before {
+    transform: scale(1.12);
+}
+
+/* ---- keep the cell clickable across its whole width ---- */
+table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control,
+table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control {
+    cursor: pointer;
+}
+
+/* ---- rows that have nothing to expand (child row / empty table) show no icon ---- */
+table.dataTable.dtr-inline.collapsed > tbody > tr > td.child:before,
+table.dataTable.dtr-inline.collapsed > tbody > tr > th.child:before,
+table.dataTable.dtr-inline.collapsed > tbody > tr > td.dataTables_empty:before {
+    display: none !important;
+}

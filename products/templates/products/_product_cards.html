@@ -1,0 +1,2 @@
+{# The cards only (no wrapper). Used by the pages and by the "Load more" answer. #}
+{% for product in products %}{% include "products/_product_card.html" with cols=cols remove_on_unwishlist=remove_on_unwishlist %}{% endfor %}

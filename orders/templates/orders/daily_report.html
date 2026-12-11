@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Daily tally {{ day|date:"d/m/Y" }}</title>
+<style>
+    @page {
+        size: A4 landscape;
+        margin: 12mm;
+        @bottom-left { content: "ShopEase - Daily tally {{ day|date:'d/m/Y' }}"; font-size: 8pt; color: #666; }
+        @bottom-right { content: "Page " counter(page) " of " counter(pages); font-size: 8pt; color: #666; }
+    }
+    body { font-family: "DejaVu Sans", "Noto Sans", "Segoe UI", Arial, sans-serif; font-size: 8.5pt; color: #222; }
+    h1 { font-size: 17pt; margin: 0; }
+    h2 { font-size: 11pt; margin: 18px 0 6px; }
+    .muted { color: #666; }
+    .logo { width: 26pt; height: 26pt; max-width: 26pt; max-height: 26pt; object-fit: contain; vertical-align: middle; margin-right: 8px; }
+    .head { width: 100%; border-bottom: 2px solid #222; margin-bottom: 10px; padding-bottom: 6px; }
+    .head td { vertical-align: top; }
+    .right { text-align: right; }
+    .summary { width: 100%; border-collapse: separate; border-spacing: 6px; margin: 0 -6px 4px; }
+    .summary td { border: 1px solid #bbb; padding: 6px 8px; width: 25%; }
+    .summary .label { font-size: 7.5pt; color: #666; text-transform: uppercase; }
+    .summary .value { font-size: 13pt; font-weight: bold; }
+    table.data { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    table.data th, table.data td { overflow-wrap: break-word; }
+    table.data th { background: #f0f0f0; text-align: left; padding: 4px 5px; border-bottom: 1px solid #999; font-size: 8pt; }
+    table.data td { padding: 4px 5px; border-bottom: 1px solid #e2e2e2; vertical-align: top; }
+    table.data thead { display: table-header-group; }
+    table.data tr { page-break-inside: avoid; }
+    .num { text-align: right; white-space: nowrap; }
+    .center { text-align: center; white-space: nowrap; }
+    /* Fixed elements are repeated on every page by WeasyPrint */
+    .watermark { position: fixed; top: 70mm; left: 0; width: 100%; text-align: center; font-size: 88pt; font-weight: bold; letter-spacing: 6pt; color: #d9d9d9; transform: rotate(-25deg); z-index: -1; }
+    .order-qty td { font-weight: bold; border-bottom: 0; padding-bottom: 2px; }
+    .order-hr td { padding: 0; border-bottom: 0; }
+    .order-hr hr { border: 0; border-top: 1px solid #888; margin: 2px 0 6px; }
+    .order-total td { background: #fafafa; font-weight: bold; border-top: 2px solid #222; }
+    table.summary-table td:first-child, table.summary-table th:first-child { padding-left: 5px; }
+    .guest { font-size: 7pt; color: #666; }
+    .none { color: #666; font-style: italic; }
+</style>
+</head>
+<body>
+
+<div class="watermark">ShopEase</div>
+
+<table class="head">
+    <tr>
+        <td>
+            {% if logo_uri %}<img src="{{ logo_uri }}" alt="" class="logo">{% endif %}<div style="display: inline-block; vertical-align: middle;"><h1>ShopEase</h1><div class="muted">Daily tally report</div></div>
+        </td>
+        <td class="right">
+            <strong style="font-size: 12pt;">{{ day|date:"l, d/m/Y" }}</strong>
+            <div class="muted">Generated {{ generated_at|date:"d/m/Y h:i A" }}</div>
+        </td>
+    </tr>
+</table>
+
+<table class="summary">
+    <tr>
+        <td><div class="label">Orders</div><div class="value">{{ orders_count }}</div></td>
+        <td><div class="label">Items sold</div><div class="value">{{ items_sold }}</div></td>
+        <td><div class="label">Total sales</div><div class="value">₹{{ total_sales|inr:"2" }}</div></td>
+        <td><div class="label">Order amount paid</div><div class="value">₹{{ paid_amount|inr:"2" }}</div></td>
+    </tr>
+</table>
+
+<h2>Orders</h2>
+
+{% if active_orders %}
+<table class="data">
+    <colgroup>
+        <col style="width: 13%"><col style="width: 10%"><col style="width: 12%"><col style="width: 23%">
+        <col style="width: 9%"><col style="width: 5%"><col style="width: 10%"><col style="width: 10%"><col style="width: 8%">
+    </colgroup>
+    <thead>
+        <tr>
+            <th>Date &amp; Time</th><th>Order ID</th><th>Customer</th>
+            <th>Product</th><th>SKU</th><th class="num">Qty</th>
+            <th class="num">Unit price</th><th class="num">Amount</th><th class="num">Order total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in active_orders %}
+            {% for item in order.items.all %}
+            <tr>
+                <td>{% if forloop.first %}{{ order.created_at|date:"d/m/Y h:i A" }}{% endif %}</td>
+                <td>{% if forloop.first %}{{ order.order_number }}{% endif %}</td>
+                <td>{% if forloop.first %}{{ order.customer_name }}{% if order.user.is_guest %} <span class="guest">(Guest)</span>{% endif %}{% endif %}</td>
+                <td>{{ item.product_name }}{% if item.option_label %} <span class="muted">({{ item.option_label }})</span>{% endif %}</td>
+                <td>{{ item.sku }}</td>
+                <td class="num">{{ item.quantity }}</td>
+                <td class="num">₹{{ item.unit_price|inr:"2" }}</td>
+                <td class="num">₹{{ item.line_total|inr:"2" }}</td>
+                <td class="num">{% if forloop.first %}₹{{ order.total|inr:"2" }}{% endif %}</td>
+            </tr>
+            {% endfor %}
+            <tr class="order-qty">
+                <td colspan="5" class="num">Total products qty ({{ order.customer_name }})</td>
+                <td class="num">{{ order.item_count }}</td>
+                <td colspan="3"></td>
+            </tr>
+            <tr class="order-hr"><td colspan="9"><hr></td></tr>
+        {% endfor %}
+        <tr class="order-total">
+            <td colspan="5" class="num">Total products qty (all orders)</td>
+            <td class="num">{{ items_sold }}</td>
+            <td></td><td></td>
+            <td class="num">₹{{ total_sales|inr:"2" }}</td>
+        </tr>
+    </tbody>
+</table>
+{% else %}
+<p class="none">No orders on this day.</p>
+{% endif %}
+
+<h2>Product-wise summary</h2>
+
+{% if product_summary %}
+<table class="data summary-table">
+    <colgroup>
+        <col style="width: 46%"><col style="width: 20%"><col style="width: 16%"><col style="width: 18%">
+    </colgroup>
+    <thead>
+        <tr><th>Product</th><th>SKU</th><th class="center">Quantity sold</th><th class="num">Amount</th></tr>
+    </thead>
+    <tbody>
+        {% for row in product_summary %}
+        <tr>
+            <td>{{ row.name }}{% if row.option %} <span class="muted">({{ row.option }})</span>{% endif %}</td>
+            <td>{{ row.sku }}</td>
+            <td class="text-start">{{ row.quantity }}</td>
+            <td class="text-start">₹{{ row.amount|inr:"2" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p class="none">Nothing was sold.</p>
+{% endif %}
+
+</body>
+</html>

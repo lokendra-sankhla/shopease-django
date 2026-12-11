@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Page not found{% endblock %}
+
+{% block content %}
+<style>
+    .nf-card { max-width: 720px; border-radius: 20px; overflow: hidden; }
+    .nf-top {
+        background: linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%);
+        padding: 36px 20px 26px;
+        text-align: center;
+        position: relative;
+    }
+    .nf-code {
+        font-size: clamp(4.5rem, 16vw, 7.5rem);
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: 4px;
+        color: #4f46e5;
+        text-shadow: 0 6px 18px rgba(79, 70, 229, .25);
+        margin: 0;
+    }
+    .nf-code .nf-zero {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: .8em;
+        height: .8em;
+        border-radius: 50%;
+        background: #4f46e5;
+        color: #fff;
+        font-size: .8em;
+        vertical-align: middle;
+        margin: 0 2px;
+        animation: nf-float 3.2s ease-in-out infinite;
+    }
+    .nf-code .nf-zero i { font-size: .5em; }
+    @keyframes nf-float {
+        0%, 100% { transform: translateY(0) rotate(-6deg); }
+        50% { transform: translateY(-10px) rotate(6deg); }
+    }
+    .nf-logo { height: 34px; width: auto; margin-bottom: 14px; }
+    .nf-search .form-control:focus { border-color: #a5b4fc; box-shadow: 0 0 0 .2rem rgba(79, 70, 229, .15); }
+    .nf-link {
+        display: flex; align-items: center; gap: 10px;
+        padding: 10px 14px; border: 1px solid #eaecf0; border-radius: 12px;
+        color: #344054; text-decoration: none; background: #fff;
+        transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+    .nf-link:hover { background: #eef2ff; border-color: #a5b4fc; color: #3730a3; }
+    .nf-link i { width: 20px; text-align: center; color: #4f46e5; }
+    @media (prefers-reduced-motion: reduce) { .nf-code .nf-zero { animation: none; } }
+</style>
+
+<div class="card border-0 shadow-sm mx-auto my-3 my-md-4 nf-card">
+
+    <div class="nf-top">
+        <img src="{% static 'img/logo.png' %}" alt="" class="nf-logo d-block mx-auto" onerror="this.style.display='none'">
+        <p class="nf-code" aria-hidden="true">4<span class="nf-zero"><i class="fa fa-shopping-cart"></i></span>4</p>
+        <h1 class="h3 fw-bold mt-3 mb-1">Oops! This page is not here</h1>
+        <p class="text-secondary mb-0 px-md-5">
+            The page you are looking for may have been moved, removed, or the link is not correct.
+        </p>
+    </div>
+
+    <div class="card-body p-4">
+
+        <!-- Search -->
+        <form action="{% url 'product_list' %}" method="GET" role="search" class="nf-search mb-4">
+            <div class="input-group">
+                <input type="search" name="q" class="form-control" placeholder="Search for a product..."
+                       aria-label="Search products" autocomplete="off">
+                <button class="btn btn-primary px-4" type="submit"><i class="fa fa-search me-1"></i>Search</button>
+            </div>
+        </form>
+
+        <!-- Main buttons -->
+        <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+            <a href="{% url 'home' %}" class="btn btn-primary px-4"><i class="fa fa-home me-2"></i>Go to home</a>
+            <a href="{% url 'product_list' %}" class="btn btn-outline-primary px-4"><i class="fa fa-th-large me-2"></i>Browse products</a>
+            <button type="button" class="btn btn-outline-secondary px-4" onclick="history.back()"><i class="fa fa-arrow-left me-2"></i>Go back</button>
+        </div>
+
+        <!-- Helpful links -->
+        <div class="small text-uppercase text-muted fw-semibold mb-2">Maybe you were looking for</div>
+        <div class="row g-2">
+            <div class="col-12 col-sm-6">
+                <a href="{% url 'cart_view' %}" class="nf-link"><i class="fa fa-shopping-cart"></i>Your cart</a>
+            </div>
+            {% if request.session.user_id %}
+            <div class="col-12 col-sm-6">
+                <a href="{% url 'edit_profile' %}" class="nf-link"><i class="fa fa-user-circle-o"></i>Your profile</a>
+            </div>
+            {% if show_my_orders and request.session.role != 'admin' %}
+            <div class="col-12 col-sm-6">
+                <a href="{% url 'my_orders' %}" class="nf-link"><i class="fa fa-list-alt"></i>My orders</a>
+            </div>
+            {% endif %}
+            {% else %}
+            <div class="col-12 col-sm-6">
+                <a href="{% url 'login' %}" class="nf-link"><i class="fa fa-sign-in"></i>Log in</a>
+            </div>
+            <div class="col-12 col-sm-6">
+                <a href="{% url 'guest_lookup' %}" class="nf-link"><i class="fa fa-truck"></i>Track an order</a>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+{% endblock %}

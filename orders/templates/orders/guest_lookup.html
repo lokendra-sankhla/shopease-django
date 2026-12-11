@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Track an order{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+
+                <h4 class="fw-bold mb-1">Track an order</h4>
+                <p class="text-muted small">Enter the order number and the email you used for the order.</p>
+
+                {% if error %}<div class="alert alert-danger py-2">{{ error }}</div>{% endif %}
+
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+
+                    <div class="mb-3">
+                        <label class="form-label" for="order_number">Order number</label>
+                        <input type="text" class="form-control" id="order_number" name="order_number"
+                               placeholder="SE-20261029-0001" value="{{ order_number|default:'' }}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="email">Email</label>
+                        <input type="email" class="form-control" id="email" name="email"
+                               value="{{ email|default:'' }}">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">Find my order</button>
+                </form>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
